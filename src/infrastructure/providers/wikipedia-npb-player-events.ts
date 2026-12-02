@@ -7,12 +7,15 @@ const pageSchema = z.object({ pageid: z.literal(5145794), title: z.literal("2026
 const clubNames: Record<string, string> = { "読売ジャイアンツ": "giants", "阪神タイガース": "tigers", "中日ドラゴンズ": "dragons", "広島東洋カープ": "carp", "東京ヤクルトスワローズ": "swallows", "横浜DeNAベイスターズ": "baystars", "福岡ソフトバンクホークス": "hawks", "北海道日本ハムファイターズ": "fighters", "埼玉西武ライオンズ": "lions", "千葉ロッテマリーンズ": "marines", "東北楽天ゴールデンイーグルス": "eagles", "オリックス・バファローズ": "buffaloes" };
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 
-/** The player statements in these two announcement formats each have their own footnote. */
+/** The player clauses in these reviewed announcement formats each have their own footnote. */
 function separatelyCitedOffseasonClauses(first: string): string[] {
-  const staffAnnouncement = /^([^、]{2,32}は、)([^§]+)§REF§、並びに来季のコーチングスタッフを発表(?:§REF§)?$/.exec(first);
+  const staffAnnouncement = /^([^、]{2,32}は、)([^§]+)§REF§、並びに(?:決定済みの)?来季のコーチングスタッフを発表(?:§REF§)?$/.exec(first);
   if (staffAnnouncement) return [staffAnnouncement[1]! + staffAnnouncement[2]!];
   const staffList = /^([^、]{2,32}は、)([^§]+)§REF§、([^§]+)§REF§、並びに来季のコーチングスタッフを以下の通り発表$/.exec(first);
   if (staffList) return [staffList[1]! + staffList[2]!, staffList[1]! + staffList[3]!];
+  // Only the notice after the scout appointment supplies its own list of recipients.
+  const scoutAndNotice = /^([^、]{2,32}は、)\[\[[^\][§]+\]\]の今季限りでの現役引退と駐米スカウト就任§REF§、並びに([^§]+の[1-9]\d?選手に来季の契約を結ばない旨を通告したと発表)§REF§$/.exec(first);
+  if (scoutAndNotice) return [scoutAndNotice[1]! + scoutAndNotice[2]!];
   const retirement = /^([^、]{2,32}は、)([^§]+の本人からの申し入れによる現役引退)§REF§と、新コーチングスタッフとして[^§]+が就任することを発表§REF§$/.exec(first);
   return retirement ? [retirement[1]! + retirement[2]!] : [];
 }
@@ -46,7 +49,7 @@ export function parseWikipediaPlayerEvents(raw: unknown, observedAt: string, ide
     // The reviewed compound announcement cites its player notice separately
     // from two coaching clauses. Admit only that exact first clause: neither
     // coaches nor a later contract offer supplies player/roster evidence.
-    const citedNotice = /^(.+に対し、来季の契約を行わない旨を通知したこと)§REF§、育成総合コーチの[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー・]+が今季限りで退任すること§REF§、新任コーチ、及び来季のコーチングスタッフについて発表$/u.exec(first)?.[1];
+    const citedNotice = /^(.+に対し、来季の契約を行わない旨を通知したこと)(?:\([\p{Script=Han}々]+(?:、[\p{Script=Han}々]+)*には育成契約を打診\))?§REF§、育成総合コーチの[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー・]+が今季限りで退任すること§REF§、新任コーチ、及び来季のコーチングスタッフについて発表$/u.exec(first)?.[1];
     const statement = (citedNotice ?? first).replaceAll("§REF§", "");
     const tail = parts.slice(1).join("。").trim();
     // This source also puts a shared reference after a following uniform-number
@@ -99,7 +102,7 @@ export function parseWikipediaPlayerEvents(raw: unknown, observedAt: string, ide
     // when every list entry is an article link, the explicit headcount matches,
     // and the entire sentence has one meaning. Unresolved entries get no IDs.
     // No retirement, development offer or free-agency status is inferred from it.
-    const nonrenewal = /^@(\w+)@は、(?:育成(?:契約)?の)?(@(?:PLAYER|UNRESOLVED)@(?:、(?:育成の)?@(?:PLAYER|UNRESOLVED)@)*)(?:の([1-9]\d?)選手)?(?:に(?:対し)?|へ)、?(?:来季の契約を結ばない旨を通知したことを|来季の契約は締結しない旨を通達したと|来季契約を行わない旨を通知した(?:と|ことを)|来季の契約を行わない旨を通告したと|来季の契約を結ばないことを通告したと|来季契約を結ばない旨を通知したと|来季契約を結ばないことを通告したと|来季の契約を結ばないことを通達したと|来季の(?:選手)?契約を締結しない旨を通達したことを)発表$/.exec(normalized);
+    const nonrenewal = /^@(\w+)@は、(?:育成(?:契約)?の)?(@(?:PLAYER|UNRESOLVED)@(?:、(?:育成の)?@(?:PLAYER|UNRESOLVED)@)*)(?:の([1-9]\d?)選手)?(?:に(?:対し)?|へ)、?(?:来季の契約を結ばない旨を通知したことを|来季の契約は締結しない旨を通達したと|来季契約を行わない旨を通知した(?:と|ことを)|来季の契約を行わない旨を通告したと|来季の契約を結ばない(?:こと|旨)を通告したと|来季契約を結ばない旨を通知したと|来季契約を結ばないことを通告したと|来季の契約を結ばないことを通達したと|来季の(?:選手)?契約を締結しない旨を通達したことを)発表$/.exec(normalized);
     const releaseList = /^@(\w+)@は、(?:育成の)?(@(?:PLAYER|UNRESOLVED)@(?:、(?:育成の)?@(?:PLAYER|UNRESOLVED)@)*)(?:の([1-9]\d?)選手)?に自由契約とすることを通知したと発表$/.exec(normalized);
     // A bare name is an unresolved list position, never an identity lookup.
     // Count all positions before emitting any independently linked recipient.

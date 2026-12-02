@@ -50,6 +50,23 @@ describe("explicit sourced movement observations", () => {
     ]) expect(parse(body).dataset.events).toHaveLength(0);
   });
   const compoundNotice = `** 阪神タイガースは、[[架空太郎]]、[[未照合三郎]]、架空次郎、[[架空次郎]]の4選手に対し、来季の契約を行わない旨を通知したこと${citation}、育成総合コーチの架空指導者が今季限りで退任すること${citation}、新任コーチ、及び来季のコーチングスタッフについて発表。`;
+  it("keeps the notice when a development offer is added in parentheses", () => {
+    const note = "(架空、金子には育成契約を打診)";
+    const updated = compoundNotice.replace("通知したこと", "通知したこと" + note);
+    expect(parse(updated).dataset.events).toEqual(parse(compoundNotice).dataset.events);
+    for (const ambiguous of [updated.replace(note + citation, note), updated.replace("打診", "を締結")])
+      expect(parse(ambiguous).dataset.events).toHaveLength(0);
+  });
+  it("uses only the cited notice after a distinct player becomes a scout", () => {
+    const notice = `** 阪神タイガースは、[[架空次郎]]の今季限りでの現役引退と駐米スカウト就任${citation}、並びに[[未照合三郎]]、[[架空太郎]]の2選手に来季の契約を結ばない旨を通告したと発表${citation}。`;
+    const { dataset, issues } = parse(notice);
+    expect(dataset.events.map(e => [e.kind, e.playerId])).toEqual([["nonrenewal_notice", eventPerson.playerId]]);
+    expect(dataset.events[0]?.excerpt).not.toMatch(/スカウト|架空次郎/);
+    expect(issues.map(issue => issue.reason)).toEqual(["unresolved_notice_participants"]);
+    for (const ambiguous of [notice.replace("2選手", "3選手"), notice.replace(`発表${citation}`, "発表"),
+      notice.replace("並びに", "との報道を受け、別の球団が")])
+      expect(parse(ambiguous).dataset.events).toHaveLength(0);
+  });
   it("extracts only the separately cited player-notice clause of a reviewed compound announcement", () => {
     const result = parse(compoundNotice);
     expect(result.dataset.events).toHaveLength(2);
@@ -190,6 +207,7 @@ describe("reviewed offseason clauses", () => {
     [`** 阪神タイガースは、[[架空太郎]]の本人からの申し入れによる現役引退${citation}と、新コーチングスタッフとして[[架空次郎]]が就任することを発表${citation}。`, "retirement_announcement"],
     [`** 阪神タイガースは、[[架空太郎]]、[[未照合次郎]]の退団を発表${citation}。`, "departure"],
     [trade, "trade"],
+    [trade.replace("並びに来季", "並びに決定済みの来季"), "trade"],
   ])("admits one exact, independently attributed observation: %s", (body, kind) => {
     const { dataset } = parse(body);
     expect(dataset.events).toHaveLength(1);
