@@ -152,10 +152,12 @@ describe("NPB published freshness",()=>{
 });
 
 describe("NPB daily health",()=>{
+  const backedUpAction = { runId: 42, startedAt: at, conclusion: "success", url: "https://example.test/42",
+    inferredTargetDate: "2026-09-25", encryptedBackupArtifact: "present" as const, calendarSkipArtifact: "missing" as const };
   it("keeps freshness and completeness separate",()=>{
-    expect(evaluateNpbDailyHealth(fresh(),ingestion()).health).toBe("healthy");
-    expect(evaluateNpbDailyHealth(fresh(),ingestion(day({dayStatus:"partial",completeGames:5,partialGames:1}))).health).toBe("warning");
-    expect(evaluateNpbDailyHealth(fresh(),ingestion(day({backupStatus:"failed",operationalStatus:"completed_with_warning"}))).health).toBe("warning");
+    expect(evaluateNpbDailyHealth(fresh(),ingestion(),backedUpAction).health).toBe("healthy");
+    expect(evaluateNpbDailyHealth(fresh(),ingestion(day({dayStatus:"partial",completeGames:5,partialGames:1})),backedUpAction).health).toBe("warning");
+    expect(evaluateNpbDailyHealth(fresh(),ingestion(day({backupStatus:"failed",operationalStatus:"completed_with_warning"})),backedUpAction).health).toBe("warning");
     expect(evaluateNpbDailyHealth({...fresh(),status:"stale",publishedEffectiveDate:"2026-09-24"},ingestion()).health).toBe("unhealthy");
     expect(evaluateNpbDailyHealth({...fresh(),status:"stale"},ingestion()).likelyFault).toBe("publish");
     expect(evaluateNpbDailyHealth({...fresh(),status:"stale"},{...ingestion(),latestStandingsDate:"2026-09-24"}).likelyFault).toBe("collector");
@@ -165,10 +167,21 @@ describe("NPB daily health",()=>{
     expect(evaluateNpbDailyHealth(fresh(),ingestion(day({dayStatus:"no_games",finalGames:0,
       completeGames:0,batterRows:0,pitcherRows:0,backupStatus:"pending"}))).health).toBe("healthy");
   });
-  it("warns when the relevant scheduled encrypted artifact is missing",()=>{
-    const action={runId:1,startedAt:at,conclusion:"success",url:"https://example.test/run",
-      inferredTargetDate:"2026-09-25",encryptedBackupArtifact:"missing" as const,calendarSkipArtifact:"missing" as const};
-    expect(evaluateNpbDailyHealth(fresh(),ingestion(),action).health).toBe("warning");
+  it.each([
+    [null, "unverified"],
+    [{ ...backedUpAction, inferredTargetDate: "2026-09-24" }, "unverified"],
+    [{ ...backedUpAction, encryptedBackupArtifact: "missing" }, "missing"],
+    [{ ...backedUpAction, encryptedBackupArtifact: "unavailable" }, "unavailable"],
+  ] as const)("requires target-day backup evidence for scheduled finals (%j)", (action, expected) => {
+    const summary = evaluateNpbDailyHealth(fresh(), ingestion(), action);
+    expect(summary).toMatchObject({ health: "warning", targetEncryptedBackupArtifact: expected,
+      warnings: [`Scheduled encrypted backup Artifact: ${expected}`], freshness: { status: "fresh" } });
+    expect(failsRequiredNpbHealth(summary)).toBe(true);
+  });
+  it("keeps a manual export separate from scheduled backup evidence", () => {
+    expect(evaluateNpbDailyHealth(fresh(), ingestion(day({ trigger: "manual" })), null)).toMatchObject({
+      health: "healthy", targetEncryptedBackupArtifact: "unverified",
+    });
   });
   it("reads day-run metadata from SQLite without changing it",async()=>{
     const client=openDataClient("file::memory:");clients.push(client);await migrateData(client);

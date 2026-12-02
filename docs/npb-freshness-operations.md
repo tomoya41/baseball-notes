@@ -10,6 +10,8 @@
 
 Tursoから最新scheduled Day Run、最新Day Run、期待日のDay Run、最新成功targetDate、最新順位Snapshot日を読取る。公開が古く、Tursoも古ければ`likelyFault=collector`、Turso順位が期待日に達していれば`likelyFault=publish`。JSON取得/検証の失敗は`delivery`。GitHub Actions APIで最新`event=schedule`のRun結果と同Runの`npb-facts-encrypted-<runId>` Artifactも確認する。Artifactは公開リポジトリでダウンロード可能な**暗号文**であり、7日後に期限切れとなる。DBの`backup_status=exported`はExport成功であり、暗号化・Artifact uploadまで保証する値ではないため、両者を分けて読む。
 
+定時収集で終了試合がある日は、監視対象日の暗号化バックアップを `targetEncryptedBackupArtifact` で確認する。同日分の実行で一覧取得に成功し、ファイルがなければ `missing`、一覧を取得できなければ `unavailable`。最新の実行が別日分の場合や実行自体が見つからない場合は `unverified` となり、順位の公開日が新しくても警告が残る。実行サマリーでは監視対象日と定時実行から推定した対象日を確認できる。
+
 ログにはUTC/JST双方の検査時刻、期待/公開日付、HTTP状態、Day状態・試合/Fact件数、Backup状態、GitHub scheduled RunとArtifact状態をJSONで残す。Turso SecretやBackup鍵はログへ出さない。GitHub Actions failureを第一通知として使い、Issue自動生成はしない。
 
 ### 収集対象外の日の切り分け

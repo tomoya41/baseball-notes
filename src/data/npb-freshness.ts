@@ -58,6 +58,7 @@ export interface NpbDailyHealth {
   freshness: PublishedFreshness;
   ingestion: IngestionHealth | null;
   scheduledAction: ScheduledActionHealth | null;
+  targetEncryptedBackupArtifact: ScheduledActionHealth["encryptedBackupArtifact"] | "unverified";
   collectionStatus: CollectionStatus;
   health: HealthStatus;
   likelyFault: "collector" | "publish" | "delivery" | "unknown" | null;
@@ -210,13 +211,13 @@ export function evaluateNpbDailyHealth(freshness: PublishedFreshness, ingestion:
       if(day.finalGames>0 && day.backupStatus!=="exported") warnings.push(`Backup export: ${day.backupStatus}`);
     }
   }
-  if(scheduledAction && scheduledAction.inferredTargetDate===freshness.expectedEffectiveDate &&
-    ingestion?.targetDayRun?.trigger==="scheduled" &&
-    scheduledAction.encryptedBackupArtifact!=="present" && ingestion.targetDayRun.finalGames>0)
-    warnings.push(`Scheduled encrypted backup Artifact: ${scheduledAction.encryptedBackupArtifact}`);
-  if(scheduledAction?.inferredTargetDate===freshness.expectedEffectiveDate &&
-    scheduledAction.conclusion!=="success")
-    warnings.push(`Scheduled GitHub Action: ${scheduledAction.conclusion??"in progress"}`);
+  const targetAction = scheduledAction?.inferredTargetDate === freshness.expectedEffectiveDate ? scheduledAction : null;
+  const targetEncryptedBackupArtifact = targetAction?.encryptedBackupArtifact ?? "unverified";
+  if (ingestion?.targetDayRun?.trigger === "scheduled" && ingestion.targetDayRun.finalGames > 0 &&
+      targetEncryptedBackupArtifact !== "present")
+    warnings.push(`Scheduled encrypted backup Artifact: ${targetEncryptedBackupArtifact}`);
+  if (targetAction && targetAction.conclusion !== "success")
+    warnings.push(`Scheduled GitHub Action: ${targetAction.conclusion ?? "in progress"}`);
   let likelyFault:NpbDailyHealth["likelyFault"] = freshness.status==="fresh" ? null :
     freshness.status==="unreachable" || freshness.status==="invalid_payload" ? "delivery" :
     !ingestion ? "unknown" :
@@ -232,7 +233,7 @@ export function evaluateNpbDailyHealth(freshness: PublishedFreshness, ingestion:
   }
   const health:HealthStatus = freshness.status!=="fresh" ?
     (freshness.deadlinePassed ? "unhealthy" : "warning") : warnings.length ? "warning" : "healthy";
-  return {freshness,ingestion,scheduledAction,collectionStatus,health,likelyFault,warnings};
+  return {freshness,ingestion,scheduledAction,targetEncryptedBackupArtifact,collectionStatus,health,likelyFault,warnings};
 }
 
 // SPEC §42: retained snapshots provide context, never a stale-health exemption.
