@@ -14,7 +14,7 @@ function separatelyCitedOffseasonClauses(first: string): string[] {
   const staffList = /^([^、]{2,32}は、)([^§]+)§REF§、([^§]+)§REF§、並びに来季のコーチングスタッフを以下の通り発表$/.exec(first);
   if (staffList) return [staffList[1]! + staffList[2]!, staffList[1]! + staffList[3]!];
   // Only the notice after the scout appointment supplies its own list of recipients.
-  const scoutAndNotice = /^([^、]{2,32}は、)\[\[[^\[\]§]+\]\]の今季限りでの現役引退と駐米スカウト就任§REF§、並びに([^§]+の[1-9]\d?選手に来季の契約を結ばない旨を通告したと発表)§REF§$/.exec(first);
+  const scoutAndNotice = /^([^、]{2,32}は、)\[\[[^\][§]+\]\]の今季限りでの現役引退と駐米スカウト就任§REF§、並びに([^§]+の[1-9]\d?選手に来季の契約を結ばない旨を通告したと発表)§REF§$/.exec(first);
   if (scoutAndNotice) return [scoutAndNotice[1]! + scoutAndNotice[2]!];
   const retirement = /^([^、]{2,32}は、)([^§]+の本人からの申し入れによる現役引退)§REF§と、新コーチングスタッフとして[^§]+が就任することを発表§REF§$/.exec(first);
   return retirement ? [retirement[1]! + retirement[2]!] : [];
