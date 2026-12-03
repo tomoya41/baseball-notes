@@ -10,14 +10,14 @@ import { premier122024JapanStatsRevision, premier122024JapanStatsVerification } 
 import { wbc2023JapanStatsRevision, wbc2023JapanStatsVerification } from "../data/wbc-2023-japan-stats";
 import { wbc2026LineupRevision } from "../data/wbc-2026-japan-lineups";
 import { wbc2026OfficialBoxes } from "../data/wbc-2026-japan-highlights";
-import { samurai2025OfficialBoxes } from "../data/samurai-2025-exhibitions";
+import { samuraiInternationalOfficialBoxes } from "../data/samurai-exhibitions";
 import { samurai2026OfficialBoxes } from "../data/samurai-2026-club-exhibitions";
 import { metrics, ratio } from "../domain/metrics";
 import { formatDate, formatMetric } from "../presentation/formatters";
 import { tournamentAwardName, tournamentAwardPositions } from "../presentation/international-awards";
 
 const innings = (outs: number) => formatMetric(ratio(outs, 1), metrics.outs!);
-const exhibitionBoxes = new Map([...samurai2025OfficialBoxes, ...samurai2026OfficialBoxes]);
+const exhibitionBoxes = new Map([...samuraiInternationalOfficialBoxes, ...samurai2026OfficialBoxes]);
 
 function InternationalPlayerRow({ name, npbPlayerId, children }: { name: string | undefined; npbPlayerId: string | undefined; children: ReactNode }) {
   const player = <><strong>{name}</strong>{children}</>;
