@@ -1,3 +1,4 @@
+import { czech2024PageIds } from "./samurai-2024-czech-appearances";
 import { buildNpbInternationalIdentityEvidence } from "./international-npb-player-identities";
 
 // Japanese Wikipedia contributors (CC BY-SA 4.0) and the Chadwick Register (ODC-BY 1.0).
@@ -145,6 +146,7 @@ const evidenceFor = (pageIds: ReadonlySet<number>) => buildNpbInternationalIdent
   reviewedPlayers.filter(([pageId]) => pageIds.has(pageId)).map(row => ({ row, reviewDate })),
 );
 
+export const czech2024IdentityEvidence = evidenceFor(czech2024PageIds);
 export const premier122024IdentityEvidence = evidenceFor(premier12PageIds);
 export const wbc2023IdentityEvidence = evidenceFor(wbcPageIds);
 
