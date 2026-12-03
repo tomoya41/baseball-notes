@@ -10,7 +10,8 @@ import { premier122024JapanStatsRevision, premier122024JapanStatsVerification } 
 import { wbc2023JapanStatsRevision, wbc2023JapanStatsVerification } from "../data/wbc-2023-japan-stats";
 import { wbc2026LineupRevision } from "../data/wbc-2026-japan-lineups";
 import { wbc2026OfficialBoxes } from "../data/wbc-2026-japan-highlights";
-import { samuraiInternationalOfficialBoxes } from "../data/samurai-exhibitions";
+import { czech2024Names } from "../data/samurai-2024-czech-appearances";
+import { samurai2024CzechId, samuraiInternationalOfficialBoxes } from "../data/samurai-exhibitions";
 import { samurai2026OfficialBoxes } from "../data/samurai-2026-club-exhibitions";
 import { metrics, ratio } from "../domain/metrics";
 import { formatDate, formatMetric } from "../presentation/formatters";
@@ -50,7 +51,9 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
   const roster = japanSelectionsByTournament.get(tournament.id);
   const positions = new Set(roster?.players.map(player => player.position));
   const apbc2023 = tournament.id === apbc2023Id;
+  const czech2024 = tournament.id === samurai2024CzechId;
   const playerNames = new Map([
+    ...(czech2024 ? czech2024Names : []),
     ...(roster?.players.map(player => [player.id, player.name] as const) ?? []),
     ...(edition?.playerStats.map(player => [player.playerId, player.name] as const) ?? []),
   ]);
@@ -158,7 +161,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
         </details>}
         {appearances.size > 0 && <details className="advanced-disclosure" data-international-detail="appearances" open={detail === "appearances"}>
           <summary>出場を確認した選手 · {appearances.size}人</summary>
-          <p className="inline-note">{apbc2023 ? "打順・バッテリーの記録" : apbc ? "本塁打・登板・捕手の記録" : "先発・バッテリー、本塁打・勝敗投手の記録"}で確認できた試合を掲載。日付は現地時間です。</p>
+          <p className="inline-note">{apbc2023 || czech2024 ? "打順・バッテリーの記録" : apbc ? "本塁打・登板・捕手の記録" : "先発・バッテリー、本塁打・勝敗投手の記録"}で確認できた試合を掲載。日付は現地時間です。</p>
           <ul className="row-list">{[...appearances].map(([id, dates]) => <InternationalPlayerRow key={id}
             name={playerNames.get(id)} npbPlayerId={npbPlayers.get(id)}>
             <small>{dates.map(date => formatDate(date, true)).join("、")}</small>
@@ -186,6 +189,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
           </p>}
           {sources?.map(source => <p key={source.id}><a href={source.url}>{
             statsCoverage?.status === "partial" && statsCoverage.source.sourceRevisionId === source.id ? "日本語版の大会通算成績" :
+              czech2024 && source.id === premier122024JapanStatsRevision ? "日本語版のチェコ戦の打順・バッテリー" :
               source.id === apbc2026BatteryRevision ? "日本語版の登板・投球回・捕手の記録" :
               source.id === String(apbc2023Revision) ? "日本語版の試合結果・投球回・表彰" :
               source.id === wbc2026LineupRevision ? "日本語版の代表選手・先発・バッテリー" :

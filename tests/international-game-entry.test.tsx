@@ -11,6 +11,7 @@ import { canonicalDeepLink } from "../src/domain/native-navigation";
 import { portableRoute } from "../src/domain/product-sharing";
 
 it.each([
+  ["exhibition:2024:czechia", "section=appearances", "appearances"],
   ["apbc:2023", "section=awards", "awards"],
   ["apbc:2023", "section=appearances", "appearances"],
   ["apbc:2023", "section=selections", "selections"],
@@ -31,6 +32,16 @@ it.each([
     expect(container.querySelector<HTMLDetailsElement>("[data-international-entry]")?.open).toBe(true);
     expect([...container.querySelectorAll<HTMLDetailsElement>("[data-international-detail][open]")].map(panel =>
       panel.dataset.internationalDetail)).toEqual([detail]);
+
+    if (tournament === "exhibition:2024:czechia") {
+      const panel = container.querySelector('[data-international-detail="appearances"]')!;
+      const links = [...panel.querySelectorAll("li a")];
+      expect(links).toHaveLength(24);
+      expect(links.every(link => link.querySelector("strong")?.textContent)).toBe(true);
+      const morishita = links.find(link => link.textContent?.includes("森下翔太"));
+      expect(morishita?.getAttribute("href")).toBe("/NPB/players/92a02594-a4f7-498c-bb83-8a41855b4645");
+      expect(container.querySelector('[data-international-detail="selections"], [data-international-detail="batting"]')).toBeNull();
+    }
 
     const select = container.querySelector("select")!;
     await act(async () => {
