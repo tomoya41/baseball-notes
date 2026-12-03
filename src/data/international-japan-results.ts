@@ -15,7 +15,7 @@ import { wbc2026Id, wbc2026LineupAppearances, wbc2026LineupRevision } from "./wb
 import { wbc2026IdentityEvidence } from "./wbc-2026-player-identities";
 import { wbc2026Selections } from "./wbc-2026-selections";
 import { japanTournamentHonors } from "./international-japan-honors";
-import { samurai2025KoreaId, samurai2025NetherlandsId, samurai2025ResultsRevision, samurai2025ResultsVerifiedAt } from "./samurai-2025-exhibitions";
+import { samurai2024CzechId, samurai2024EuropeId, samurai2025KoreaId, samurai2025NetherlandsId, samuraiExhibitionResultsRevision, exhibitionResultsVerifiedAt } from "./samurai-exhibitions";
 import { samurai2026ExhibitionIds } from "./international-official-links";
 import { samurai2026ClubNames, samurai2026ClubResultsRevision, samurai2026ClubResultsVerifiedAt } from "./samurai-2026-club-exhibitions";
 
@@ -27,7 +27,7 @@ const premier122024Id = "international:tournament:premier12:2024";
 const wbc2023Id = "international:tournament:wbc:2023";
 const teams = { CHN: "中国", KOR: "韓国", CZE: "チェコ", AUS: "オーストラリア", ITA: "イタリア",
   MEX: "メキシコ", USA: "アメリカ", TPE: "チャイニーズ・タイペイ", VEN: "ベネズエラ", CUB: "キューバ", DOM: "ドミニカ共和国",
-  NED: "オランダ", JPN: "日本" };
+  EUR: "欧州代表", NED: "オランダ", JPN: "日本" };
 type TeamCode = keyof typeof teams | keyof typeof samurai2026ClubNames;
 function resultTeamId(code: TeamCode) {
   const prefix = Object.hasOwn(samurai2026ClubNames, code) ? "international:club:npb:" : "international:team:";
@@ -60,11 +60,10 @@ export const japanSelectionsByTournament = new Map<string, JapanSelections>([
 function edition(tournamentId: string, rows: readonly ResultRow[], stats?: JapanStats) {
   const revisions = [...new Set(rows.map(row => row[7]))];
   const apbc2023 = tournamentId === apbc2023Id;
-  const samurai2025 = tournamentId === samurai2025KoreaId || tournamentId === samurai2025NetherlandsId;
   const resultSource = apbc2023
     ? { sourceId: "jawiki", publisherId: "japanese-wikipedia", language: "ja", verifiedAt: "2026-11-25T05:31:00Z" }
     : { sourceId: "enwiki", publisherId: "english-wikipedia", language: "en",
-      verifiedAt: samurai2025 ? samurai2025ResultsVerifiedAt : "2026-11-19T21:41:00Z" };
+      verifiedAt: exhibitionResultsVerifiedAt.get(tournamentId) ?? "2026-11-19T21:41:00Z" };
   const sources: z.infer<typeof internationalTournamentEvidenceSchema>["sources"] = revisions.map(revision => {
     const { language, ...provenance } = revision === samurai2026ClubResultsRevision
       ? { sourceId: "jawiki", publisherId: "japanese-wikipedia", language: "ja", verifiedAt: samurai2026ClubResultsVerifiedAt }
@@ -183,13 +182,21 @@ const editions = [
     ["2024-11-23", tokyo, "super_round", "TPE", 6, "JPN", 9, 1378187154],
     ["2024-11-24", tokyo, "final", "TPE", 4, "JPN", 0, 1378187154],
   ], { revision: premier122024JapanStatsRevision, verifiedAt: "2026-11-21T11:09:00Z", players: premier122024JapanStats }),
+  edition(samurai2024EuropeId, [
+    ["2024-03-06", tokyo, "exhibition", "EUR", 0, "JPN", 5, samuraiExhibitionResultsRevision],
+    ["2024-03-07", tokyo, "exhibition", "JPN", 2, "EUR", 0, samuraiExhibitionResultsRevision],
+  ]),
+  edition(samurai2024CzechId, [
+    ["2024-11-09", tokyo, "exhibition", "CZE", 1, "JPN", 7, samuraiExhibitionResultsRevision],
+    ["2024-11-10", tokyo, "exhibition", "JPN", 9, "CZE", 0, samuraiExhibitionResultsRevision],
+  ]),
   edition(samurai2025NetherlandsId, [
-    ["2025-03-05", tokyo, "exhibition", "NED", 0, "JPN", 5, samurai2025ResultsRevision],
-    ["2025-03-06", tokyo, "exhibition", "JPN", 9, "NED", 0, samurai2025ResultsRevision],
+    ["2025-03-05", tokyo, "exhibition", "NED", 0, "JPN", 5, samuraiExhibitionResultsRevision],
+    ["2025-03-06", tokyo, "exhibition", "JPN", 9, "NED", 0, samuraiExhibitionResultsRevision],
   ]),
   edition(samurai2025KoreaId, [
-    ["2025-11-15", tokyo, "exhibition", "KOR", 4, "JPN", 11, samurai2025ResultsRevision],
-    ["2025-11-16", tokyo, "exhibition", "JPN", 7, "KOR", 7, samurai2025ResultsRevision],
+    ["2025-11-15", tokyo, "exhibition", "KOR", 4, "JPN", 11, samuraiExhibitionResultsRevision],
+    ["2025-11-16", tokyo, "exhibition", "JPN", 7, "KOR", 7, samuraiExhibitionResultsRevision],
   ]),
   edition(samurai2026ExhibitionIds.miyazaki, [
     ["2026-02-22", tokyo, "exhibition", "HAWKS", 3, "JPN", 13, samurai2026ClubResultsRevision],

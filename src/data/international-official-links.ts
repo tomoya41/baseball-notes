@@ -1,5 +1,5 @@
 import { internationalTournamentSchema } from "../domain/international-competition";
-import { samurai2025KoreaId, samurai2025NetherlandsId } from "./samurai-2025-exhibitions";
+import { samurai2024CzechId, samurai2024EuropeId, samurai2025KoreaId, samurai2025NetherlandsId } from "./samurai-exhibitions";
 
 export const samurai2026ExhibitionIds = {
   miyazaki: "international:tournament:exhibition:2026:miyazaki",
@@ -66,6 +66,16 @@ export const internationalOfficialTournaments = internationalTournamentSchema.ar
     competition: "international", id: samurai2025NetherlandsId, kind: "exhibition", year: 2025,
     name: "侍ジャパンシリーズ2025 オランダ戦",
     links: [{ label: "シリーズの公式情報", url: "https://www.japan-baseball.jp/jp/games/jpnned2025/" }],
+  },
+  {
+    competition: "international", id: samurai2024CzechId, kind: "exhibition", year: 2024,
+    name: "侍ジャパンシリーズ2024 チェコ戦",
+    links: [{ label: "シリーズの公式情報", url: "https://www.japan-baseball.jp/jp/games/jpncze2024/" }],
+  },
+  {
+    competition: "international", id: samurai2024EuropeId, kind: "exhibition", year: 2024,
+    name: "侍ジャパンシリーズ2024 欧州代表戦",
+    links: [{ label: "シリーズの公式情報", url: "https://www.japan-baseball.jp/jp/games/alleuro2024/" }],
   },
   {
     competition: "international", id: "international:tournament:exhibition:2027:taipei", kind: "exhibition", year: 2027, name: "2027年 台日交流試合",

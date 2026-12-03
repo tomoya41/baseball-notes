@@ -573,16 +573,24 @@ it("admits APBC innings for the four completed Japanese games, including a zero-
 });
 
 it.each([
-  ["netherlands", [
+  [2024, "europe", [
+    ["2024-03-06", "international:team:eur", 0, "international:team:jpn", 5],
+    ["2024-03-07", "international:team:jpn", 2, "international:team:eur", 0],
+  ]],
+  [2024, "czechia", [
+    ["2024-11-09", "international:team:cze", 1, "international:team:jpn", 7],
+    ["2024-11-10", "international:team:jpn", 9, "international:team:cze", 0],
+  ]],
+  [2025, "netherlands", [
     ["2025-03-05", "international:team:ned", 0, "international:team:jpn", 5],
     ["2025-03-06", "international:team:jpn", 9, "international:team:ned", 0],
   ]],
-  ["korea", [
+  [2025, "korea", [
     ["2025-11-15", "international:team:kor", 4, "international:team:jpn", 11],
     ["2025-11-16", "international:team:jpn", 7, "international:team:kor", 7],
   ]],
-] as const)("keeps the 2025 %s exhibition results in their own competition and source revision", (opponent, expected) => {
-  const id = `international:tournament:exhibition:2025:${opponent}`;
+] as const)("keeps the %i %s exhibition results in their own competition and source revision", (year, opponent, expected) => {
+  const id = `international:tournament:exhibition:${year}:${opponent}`;
   const edition = japanResultsByTournament.get(id)!;
   expect(edition.games.map(game => [game.localDate, game.awayTeamId, game.result?.awayRuns, game.homeTeamId, game.result?.homeRuns]))
     .toEqual(expected);
