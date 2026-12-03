@@ -39,6 +39,30 @@ export const reviewedDraftAgreements = [
     source: { pageId: 5320571, revision: 111788031, contentSha256: "d0fcf6816347e40fdb39734d2e62a318a7d451b448d4826036fe55ece6e4d3ff" },
     verification: { url: "https://www.giants.jp/news/31758/", label: "球団発表" },
   },
+  {
+    candidateId: "npb:draft:2026:8d84ee9add87abe8bb7129e4", selectionSha256: "be2c06ca727c84b15a209a65f789c5df44cf7ab169e726b0ba0232abed8bb02b",
+    article: "相羽寛太", teamId: "npb:team:tigers", round: 4, date: "2026-11-20",
+    source: { pageId: 5323568, revision: 111867912, contentSha256: "802d0916cff0a6b69cabd1b3f58d6f8d390ad73c6757c2173db0d2fd9885c654" },
+    verification: { url: "https://score.hanshintigers.jp/news/topics/info_11426.html", label: "球団発表" },
+  },
+  {
+    candidateId: "npb:draft:2026:689a4a53f42b22485f1bfba1", selectionSha256: "2a087e0c0a7ba0c10a0c718e47c54db31238b8f6df449ff05c6c402c6d2daf4f",
+    article: "常深颯大", teamId: "npb:team:tigers", round: 3, date: "2026-11-24",
+    source: { pageId: 5324759, revision: 111900466, contentSha256: "8db8c473d72c16f57502856d12daf40508ee2b14168c3499467f043ade5f8a69" },
+    verification: { url: "https://score.hanshintigers.jp/news/topics/info_11442.html", label: "球団発表" },
+  },
+  {
+    candidateId: "npb:draft:2026:2e6d643386f5ff2b4e93f392", selectionSha256: "4b1b41ccf9033cd3a30bf2a8bd200d4fc730b561617df3bc9f554fc5b62aabc8",
+    article: "山里宝", teamId: "npb:team:carp", round: 1, date: "2026-11-26",
+    source: { pageId: 5325376, revision: 112001657, contentSha256: "c0644e28cca4831125c46d383af6c5f20f9bf98612d972fbf422cc9a0db047c1" },
+    verification: { url: "https://www.carp.co.jp/news/20261126_04", label: "球団発表" },
+  },
+  {
+    candidateId: "npb:draft:2026:cf0f2173f70300ecf2d43507", selectionSha256: "8ebfeb282039b5be76135783e478236b81f1120b78a68dba7dc1c2cd8ad2ea45",
+    article: "榊原七斗", teamId: "npb:team:tigers", round: 1, date: "2026-11-28",
+    source: { pageId: 5326214, revision: 111963371, contentSha256: "b1a8ff4c7854415b6aaa483d9457c0c2c30f6b4e84a8b9d2b997dd260e6bdfdd" },
+    verification: { url: "https://score.hanshintigers.jp/news/topics/info_11460.html", label: "球団発表" },
+  },
 ] as const;
 export type DraftAgreement = (typeof reviewedDraftAgreements)[number];
 
