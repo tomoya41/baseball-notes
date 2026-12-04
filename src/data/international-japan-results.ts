@@ -9,6 +9,7 @@ import { apbcSelections } from "./apbc-2026-selections";
 import { apbc2026Highlights, apbc2026Mvp } from "./apbc-2026-highlights";
 import { czech2024Appearances, czech2024AppearanceSource, czech2024Highlights, czech2024Selections } from "./samurai-2024-czech-appearances";
 import { apbc2023IdentityEvidence, czech2024IdentityEvidence, premier122024IdentityEvidence, wbc2023IdentityEvidence } from "./historical-japan-player-identities";
+import { premier122024Id, premier122024Appearances, premier122024AppearanceSource } from "./premier12-2024-japan-appearances";
 import { premier122024JapanStats, premier122024JapanStatsRevision } from "./premier12-2024-japan-stats";
 import { wbc2023JapanStats, wbc2023JapanStatsRevision } from "./wbc-2023-japan-stats";
 import { wbc2026JapanHighlights } from "./wbc-2026-japan-highlights";
@@ -24,7 +25,6 @@ import { samurai2026ClubNames, samurai2026ClubResultsRevision, samurai2026ClubRe
 // Dates are local to the venue. Only final totals and confirmed team sides are admitted.
 export const resultLicense = "https://creativecommons.org/licenses/by-sa/4.0/";
 const japan = "international:team:jpn";
-const premier122024Id = "international:tournament:premier12:2024";
 const wbc2023Id = "international:tournament:wbc:2023";
 const teams = { CHN: "中国", KOR: "韓国", CZE: "チェコ", AUS: "オーストラリア", ITA: "イタリア",
   MEX: "メキシコ", USA: "アメリカ", TPE: "チャイニーズ・タイペイ", VEN: "ベネズエラ", CUB: "キューバ", DOM: "ドミニカ共和国",
@@ -89,6 +89,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
   if (roster) sources.push({ ...sources[0]!, id: roster.revision, sourceId: "jawiki", publisherId: "japanese-wikipedia",
     version: roster.revision, url: `https://ja.wikipedia.org/w/index.php?oldid=${roster.revision}`, verifiedAt: roster.verifiedAt });
   const czech2024 = tournamentId === samurai2024CzechId;
+  const premier122024 = tournamentId === premier122024Id;
   const detailSource = czech2024 ? { revision: czech2024AppearanceSource.sourceRevisionId, verifiedAt: "2026-12-03T23:32:00Z" } : stats;
   if (detailSource && !sources.some(source => source.id === detailSource.revision)) sources.push({ ...sources[0]!, id: detailSource.revision, sourceId: "jawiki", publisherId: "japanese-wikipedia",
     version: detailSource.revision, url: `https://ja.wikipedia.org/w/index.php?oldid=${detailSource.revision}`, verifiedAt: detailSource.verifiedAt });
@@ -127,12 +128,12 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
     return [...players].map(playerId => ({ kind: "appeared", competition: "international", tournamentId, teamId: japan,
       playerId, gameId: highlight.gameId, date: gameDates.get(highlight.gameId), source: highlight.source }));
   });
-  const lineupAppearances = czech2024 ? czech2024Appearances : apbc ? apbc2026BatteryAppearances : wbc2026 ? wbc2026LineupAppearances : [];
+  const lineupAppearances = czech2024 ? czech2024Appearances : premier122024 ? premier122024Appearances : apbc ? apbc2026BatteryAppearances : wbc2026 ? wbc2026LineupAppearances : [];
   const present = new Set(appearances.map(row => `${row.gameId}|${row.playerId}`));
   appearances.push(...lineupAppearances.filter(row => !present.has(`${row.gameId}|${row.playerId}`)));
-  const appearanceSource = czech2024 ? czech2024AppearanceSource : wbc2026 ? { sourceRevisionId: wbc2026LineupRevision, sourceRecordId: "試合結果/先発・バッテリー" }
+  const appearanceSource = czech2024 ? czech2024AppearanceSource : premier122024 ? premier122024AppearanceSource : wbc2026 ? { sourceRevisionId: wbc2026LineupRevision, sourceRecordId: "試合結果/先発・バッテリー" }
     : apbc2023 ? { sourceRevisionId: apbc2023SelectionRevision, sourceRecordId: "試合結果/打順・バッテリー" } : highlightSource;
-  const editionRevision = czech2024 ? 3 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
+  const editionRevision = czech2024 ? 3 : premier122024 ? 4 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
   return internationalTournamentEvidenceSchema.parse({ tournamentId,
     editionRevision: editionRevision + Number(Boolean(honors)), sources, games, playerStats,
     gameHighlights, gamePitching: apbc ? apbc2026GamePitching : apbc2023 ? apbc2023GamePitching : [],
