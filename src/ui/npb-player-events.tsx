@@ -33,6 +33,11 @@ function ClubNews({ team }: { team: string | null }) {
     {team ? links : <details><summary>全12球団の公式ニュース</summary>{links}</details>}
   </section>;
 }
+function eventClubCaption(event: EventListRecord) {
+  if (event.kind === "trade") return clubName(event.fromTeamId!) + " → " + clubName(event.toTeamId!) + "（金銭トレードの記載）";
+  const teams = event.relatedTeamIds.map(clubName);
+  return event.kind === "fa_agreement" ? teams.join(" → ") : teams.join("・") + "に関する記事記載";
+}
 function EventEvidence({ event: e, dataset, selected = false }: { event: EventListRecord; dataset: PlayerEventList; selected?: boolean }) {
   const p = dataset.players.find(p => p.playerId === e.playerId)!;
   if (e.profileSource) return <details open={selected || undefined}><summary>記載内容・出典</summary>
@@ -62,7 +67,7 @@ export function NpbPlayerEventHistoryBody({ playerId }: { playerId: string }) {
   if (!dataset) return <LoadingSkeleton />;
   const records = dataset.events.filter(e => e.playerId === playerId).slice().sort((a, b) => b.recordedDate.localeCompare(a.recordedDate) || a.id.localeCompare(b.id));
   return <><p className="inline-note">2026年のWikipedia記事の一部です。各記録に日付と出典を示しています。現在の所属や登録の認定ではありません。</p>
-    {!records.length ? <p>この選手の出来事は未収録です。契約・移籍・引退がなかったという意味ではありません。</p> : <><p>{records.length}件 · 新しい記載から表示</p><ol className="lifecycle-timeline">{records.slice(0, 5).map(e => <li key={e.id}><h3>{e.recordedDate} · {playerEventLabels[e.kind]}</h3><p>{e.kind === "trade" ? `${clubName(e.fromTeamId!)} → ${clubName(e.toTeamId!)}` : e.relatedTeamIds.map(clubName).join("・")}</p><EventEvidence event={e} dataset={dataset} /></li>)}</ol></>}
+    {!records.length ? <p>この選手の出来事は未収録です。契約・移籍・引退がなかったという意味ではありません。</p> : <><p>{records.length}件 · 新しい記載から表示</p><ol className="lifecycle-timeline">{records.slice(0, 5).map(e => <li key={e.id}><h3>{e.recordedDate} · {playerEventLabels[e.kind]}</h3><p>{e.kind === "fa_agreement" ? eventClubCaption(e) : e.kind === "trade" ? `${clubName(e.fromTeamId!)} → ${clubName(e.toTeamId!)}` : e.relatedTeamIds.map(clubName).join("・")}</p><EventEvidence event={e} dataset={dataset} /></li>)}</ol></>}
     <p className="inline-note">戦力外通告・自由契約・引退発表は別の出来事です。一つから別の状態を推定しません。</p><Link to={`/NPB/moves?player=${playerId}`}>この選手の動きを一覧で見る →</Link></>;
 }
 
@@ -100,8 +105,9 @@ export function NpbPlayerEventsScreen({ favorites = [] }: { favorites?: Favorite
   ) ?? [];
   const page = Math.min(Number(requestedPage), Math.max(1, Math.ceil(matching.length / 15))), visible = matching.slice((page - 1) * 15, page * 15);
   return <div className="screen"><PageHeading eyebrow="NPB · 2026年" title="選手の動き" />
-    {valid && <nav className="event-topics" aria-label="選手の動きの種類">{([["","すべて"],["fa_declaration","FA権行使の表明"],["contract_renewal","契約更改"],["trade","トレード"],["nonrenewal_notice","戦力外"],["release","自由契約"],["retirement_announcement","引退"]] as const).map(([value,label])=><Link key={value} to={`?${eventFilter(params,"kind",value)}`} aria-current={(kind??"")===value?"page":undefined}>{label}</Link>)}</nav>}
+    {valid && <nav className="event-topics" aria-label="選手の動きの種類">{([["","すべて"],["fa_declaration","FA権行使の表明"],["fa_agreement","FA契約合意"],["contract_renewal","契約更改"],["trade","トレード"],["nonrenewal_notice","戦力外"],["release","自由契約"],["retirement_announcement","引退"]] as const).map(([value,label])=><Link key={value} to={`?${eventFilter(params,"kind",value)}`} aria-current={(kind??"")===value?"page":undefined}>{label}</Link>)}</nav>}
     {valid && kind === "fa_declaration" && <a className="section-action event-official-link" href="https://npb.jp/announcement/2026/fa_filed.html" target="_blank" rel="noreferrer">2026年のFA宣言選手をNPB公式で確認 <span aria-hidden="true">↗</span></a>}
+    {valid && kind === "fa_agreement" && <a className="section-action event-official-link" href="https://npb.jp/announcement/2026/fa_signed.html" target="_blank" rel="noreferrer">契約締結合意のNPB公示 <span aria-hidden="true">↗</span></a>}
     {!valid ? <DataState kind="unsupported" title="年度・選手・球団・絞り込み条件を確認してください" /> : failed ? <><DataState kind="source-unavailable" title="選手の動きを読み込めません" /><button type="button" onClick={retry}>再試行</button></> : !dataset ? <LoadingSkeleton /> : <>
       <p className="inline-note">Wikipediaの記事から一部収録 · {dataset.events.length}件・{dataset.players.length}選手 · 年表取得 {new Date(dataset.observedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}</p>
       {event && <button type="button" className="text-button" onClick={() => change("event", "")}>この記録の指定を解除</button>}
@@ -118,7 +124,7 @@ export function NpbPlayerEventsScreen({ favorites = [] }: { favorites?: Favorite
       </div></details>
       {!matching.length ? <DataState kind="no-data" title={kind==="contract_renewal"?(dataset.events.some(e => e.kind === kind) ? "この条件の契約更改は未収録です" : "契約更改の記録は未収録です"):follow ? "フォローに関連する記事記載は未収録です" : "この条件の記事記載は未収録です"} detail="出来事がなかった、移籍していない、という意味ではありません。" /> : <><p role="status">{matching.length}件 · {page}ページ</p><div className="row-list">{visible.map(e => { const p = dataset.players.find(p => p.playerId === e.playerId)!; return <article className="explorer-result" key={e.id}>
         <p className="inline-note">{e.recordedDate} · 出来事の日付（記事記載）</p><h2><Link to={`/NPB/players/${e.playerId}`}>{p.name}</Link> · {playerEventLabels[e.kind]}</h2>
-        <p>{e.kind === "trade" ? `${clubName(e.fromTeamId!)} → ${clubName(e.toTeamId!)}（金銭トレードの記載）` : `${e.relatedTeamIds.map(clubName).join("・")}に関する記事記載`}</p>
+        <p>{eventClubCaption(e)}</p>
         <EventEvidence event={e} dataset={dataset} selected={event === e.id} />
         <div className="hub-links"><Link to={`/NPB/players/${e.playerId}`}>選手ページ →</Link>{e.relatedTeamIds.map(t => <Link key={t} to={`/NPB/teams/${t}`}>{clubName(t)} →</Link>)}</div>
       </article>; })}</div><nav className="explorer-pagination" aria-label="選手の動きのページ"><button disabled={page <= 1} onClick={() => change("page", String(page - 1))}>前へ</button><span>{page} / {Math.ceil(matching.length / 15)}</span><button disabled={page * 15 >= matching.length} onClick={() => change("page", String(page + 1))}>次へ</button></nav></>}
