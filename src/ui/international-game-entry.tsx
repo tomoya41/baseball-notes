@@ -6,6 +6,7 @@ import { apbc2026BatteryRevision } from "../data/apbc-2026-battery-appearances";
 import { internationalTeamNames, internationalRoundNames, japanResultsByTournament, japanSelectionsByTournament, resultLicense } from "../data/international-japan-results";
 import { japanTournamentHonors } from "../data/international-japan-honors";
 import { apbc2026OfficialBoxes } from "../data/apbc-2026-highlights";
+import { premier122024Id, premier122024OfficialBoxes } from "../data/premier12-2024-japan-appearances";
 import { premier122024JapanStatsRevision, premier122024JapanStatsVerification } from "../data/premier12-2024-japan-stats";
 import { wbc2023JapanStatsRevision, wbc2023JapanStatsVerification } from "../data/wbc-2023-japan-stats";
 import { wbc2026LineupRevision } from "../data/wbc-2026-japan-lineups";
@@ -51,6 +52,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
   const positions = new Set(roster?.players.map(player => player.position));
   const apbc2023 = tournament.id === apbc2023Id;
   const czech2024 = tournament.id === samurai2024CzechId;
+  const premier122024 = tournament.id === premier122024Id;
   const playerNames = new Map([
     ...(roster?.players.map(player => [player.id, player.name] as const) ?? []),
     ...(edition?.playerStats.map(player => [player.playerId, player.name] as const) ?? []),
@@ -159,10 +161,12 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
         </details>}
         {appearances.size > 0 && <details className="advanced-disclosure" data-international-detail="appearances" open={detail === "appearances"}>
           <summary>出場を確認した選手 · {appearances.size}人</summary>
-          <p className="inline-note">{apbc2023 || czech2024 ? "打順・バッテリーの記録" : apbc ? "本塁打・登板・捕手の記録" : "先発・バッテリー、本塁打・勝敗投手の記録"}で確認できた試合を掲載。日付は現地時間です。</p>
+          <p className="inline-note">{apbc2023 || czech2024 || premier122024 ? "打順・バッテリーの記録" : apbc ? "本塁打・登板・捕手の記録" : "先発・バッテリー、本塁打・勝敗投手の記録"}で確認できた試合を掲載。日付は現地時間です。</p>
           <ul className="row-list">{[...appearances].map(([id, dates]) => <InternationalPlayerRow key={id}
             name={playerNames.get(id)} npbPlayerId={npbPlayers.get(id)}>
-            <small>{dates.map(date => formatDate(date, true)).join("、")}</small>
+            <small>{dates.map((date, index) => <span className="international-date" key={date}>
+              {formatDate(date, true)}{index + 1 < dates.length && "、"}
+            </span>)}</small>
           </InternationalPlayerRow>)}</ul>
         </details>}
         <details className="source-note"><summary>収録範囲・出典</summary><p>日本戦の確定スコアを抜粋。左がビジター、右がホームです。
@@ -179,7 +183,12 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
             <div className="hub-links">{[...officialBoxes].map(([date, url]) =>
               <a key={date} href={url}>{formatDate(date, true)}の公式試合記録</a>)}</div>
           </>}
-          {statsCoverage?.status === "partial" && <p>日本代表の大会通算成績から打撃・投球の一部指標を収録。試合ごとの出場記録は未収録です。
+          {premier122024 && <details className="source-note"><summary>日本戦9試合の公式記録</summary><div className="hub-links">
+            {[...premier122024OfficialBoxes].map(([date, url]) =>
+              <a key={date} href={url}>{formatDate(date, true)}の投打成績</a>)}
+          </div></details>}
+          {statsCoverage?.status === "partial" && <p>日本代表の大会通算成績から打撃・投球の一部指標を収録。
+            {premier122024 ? "出場日は先発の打順とバッテリーで確認できた分です。" : "試合ごとの出場記録は未収録です。"}
             {statsCoverage.source.sourceRevisionId === wbc2023JapanStatsRevision && <> WBC公式の
               <a href={wbc2023JapanStatsVerification.batting}>打撃成績</a>・<a href={wbc2023JapanStatsVerification.pitching}>投球成績</a>でも確認できます。</>}
             {statsCoverage.source.sourceRevisionId === premier122024JapanStatsRevision && <> 照合先は
@@ -187,7 +196,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
               <a href={premier122024JapanStatsVerification.final}>決勝の試合記録</a>です。</>}
           </p>}
           {sources?.map(source => <p key={source.id}><a href={source.url}>{
-            statsCoverage?.status === "partial" && statsCoverage.source.sourceRevisionId === source.id ? "日本語版の大会通算成績" :
+            statsCoverage?.status === "partial" && statsCoverage.source.sourceRevisionId === source.id ? (premier122024 ? "日本語版の大会通算成績・試合記録" : "日本語版の大会通算成績") :
               czech2024 && source.id === premier122024JapanStatsRevision ? "日本語版の代表メンバー・チェコ戦の試合記録" :
               source.id === apbc2026BatteryRevision ? "日本語版の登板・投球回・捕手の記録" :
               source.id === String(apbc2023Revision) ? "日本語版の試合結果・投球回・表彰" :

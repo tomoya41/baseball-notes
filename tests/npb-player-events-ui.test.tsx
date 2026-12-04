@@ -273,3 +273,16 @@ it("keeps the Marines notice available when offline without linking either pitch
     expect(view.host.querySelector("article")).toBeNull();
   } finally { await view.close(); }
 });
+
+it("displays the FA agreement by either club with the verified notice and keeps declaration separate", async () => {
+  const list = buildPlayerEventList(eventFixture());
+  const view = await mount("?kind=fa_agreement&team=npb:team:carp", [], false, false, list);
+  try {
+    const articles = view.host.querySelectorAll("article");
+    expect(articles).toHaveLength(1);
+    expect(articles[0]?.querySelector("h2")?.textContent).toBe("太田光 · FA契約合意");
+    expect(articles[0]?.textContent).toContain("楽天 → 広島");
+    expect(articles[0]?.querySelector('a[href="https://www.carp.co.jp/news/20261203_01"]')).not.toBeNull();
+    expect(view.host.querySelector('.event-official-link')?.getAttribute('href')).toBe("https://npb.jp/announcement/2026/fa_signed.html");
+  } finally { await view.close(); }
+});

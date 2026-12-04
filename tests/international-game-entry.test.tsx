@@ -17,6 +17,7 @@ it.each([
   ["apbc:2023", "section=selections", "selections"],
   ["wbc:2023", "statRole=batting", "batting"],
   ["premier12:2024", "statRole=pitching", "pitching"],
+  ["premier12:2024", "section=appearances", "appearances"],
 ])("opens only the requested detail from a profile or shared link for %s (%s)", async (tournament, selection, detail) => {
   const { index } = mvpFixture();
   const repository = {
@@ -45,6 +46,14 @@ it.each([
       expect(morishita?.getAttribute("href")).toBe("/NPB/players/92a02594-a4f7-498c-bb83-8a41855b4645");
       expect(container.querySelector('[data-international-detail="selections"] summary')?.textContent).toContain("28人");
       expect(container.querySelector('[data-international-detail="batting"]')).toBeNull();
+    }
+
+    if (tournament === "premier12:2024") {
+      const panel = container.querySelector('[data-international-detail="appearances"]')!;
+      expect(panel.querySelectorAll("li a")).toHaveLength(28);
+      const morishita = [...panel.querySelectorAll("li a")].find(link => link.textContent?.includes("森下翔太"));
+      expect(morishita?.querySelector("small")?.textContent?.split("、")).toHaveLength(9);
+      expect(container.querySelectorAll('a[href*="/score/202411"][href$="/table.html"]').length).toBeGreaterThanOrEqual(9);
     }
 
     const select = container.querySelector("select")!;
@@ -336,7 +345,7 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.querySelector('.source-note a[href$="oldid=111780580"]')).not.toBeNull();
     expect(entry.querySelector('.source-note a[href$="20241124_1/table.html"]')).not.toBeNull();
     const premierLinks = [...entry.querySelectorAll('a[href*="/NPB/players/"]')];
-    expect(premierLinks).toHaveLength(31);
+    expect(premierLinks).toHaveLength(59);
     expect([...bestNine().querySelectorAll("li strong")].map(row => row.textContent)).toEqual(["坂倉将吾", "小園海斗", "森下翔太"]);
     expect(premierLinks.find(link => link.textContent?.includes("清水達也"))?.getAttribute("href"))
       .toBe("/NPB/players/64c9071f-f9df-4227-afb5-faee4fc73d0d");

@@ -303,7 +303,7 @@ it("groups Japan records by the same canonical player and keeps awards, appearan
   });
   const shimizu = japanPlayerTournamentRecords("64c9071f-f9df-4227-afb5-faee4fc73d0d");
   expect(shimizu.find(row => row.tournamentId === "international:tournament:premier12:2024")).toMatchObject({
-    selected: false, confirmedGames: 0, stats: [{ role: "pitching" }], mvp: false, awards: [],
+    selected: false, confirmedGames: 4, stats: [{ role: "pitching" }], mvp: false, awards: [],
   });
   expect(japanPlayerTournamentRecords("international:player:jawiki:5145471")).toEqual([]);
 });
@@ -425,7 +425,7 @@ it("admits Premier12 Japan totals with the final included and preserves the evid
   const batting = premier.playerStats.filter(row => row.role === "batting");
   const pitching = premier.playerStats.filter(row => row.role === "pitching");
   expect(premier.games).toHaveLength(9);
-  expect(premier.editionRevision).toBe(4);
+  expect(premier.editionRevision).toBe(5);
   expect(batting).toHaveLength(15);
   expect(pitching).toHaveLength(13);
   expect(batting.reduce((sum, row) => sum + row.atBats, 0)).toBe(302);
@@ -440,15 +440,26 @@ it("admits Premier12 Japan totals with the final included and preserves the evid
   });
   expect(premier.playerStats.every(row => row.source.sourceRevisionId === "111780580")).toBe(true);
   expect(premier.coverage.playerStats).toMatchObject({ status: "partial", scope: { kind: "team", teamId: "international:team:jpn" } });
-  expect(premier.coverage.appearances.status).toBe("uncollected");
-  expect(premier.participation).toEqual([]);
+  expect(premier.coverage.appearances.status).toBe("partial");
+  expect(premier.participation).toHaveLength(124);
+  expect(premier.participation.every(row => row.kind === "appeared" && row.source.sourceRevisionId === "111780580")).toBe(true);
+  expect(premier.games.map(game => premier.participation.filter(row => row.kind === "appeared" && row.gameId === game.id).length))
+    .toEqual([14, 13, 13, 14, 15, 14, 15, 13, 13]);
+  expect(premier.coverage.selections.status).toBe("uncollected");
+  expect(premier.coverage.registrations.status).toBe("uncollected");
+  for (const stat of premier.playerStats) {
+    const recorded = premier.participation.filter(row => row.playerId === stat.playerId).length;
+    expect(recorded).toBeGreaterThan(0);
+    expect(recorded).toBeLessThanOrEqual(stat.gamesPlayed);
+    if (stat.role === "pitching") expect(recorded).toBe(stat.gamesPlayed);
+  }
   expect(premier.identities).toHaveLength(28);
   expect(premier.corrections).toMatchObject([{ supersedesRevision: 2,
     source: { sourceRevisionId: "111780580", sourceRecordId: "投手成績/清水達也 (投手)" } }]);
   expect(premier.playerStats.some(row => row.playerId === "international:player:jawiki:3750787")).toBe(false);
 });
 
-it.each(["international:tournament:premier12:2024", "international:tournament:wbc:2023"])(
+it.each(["international:tournament:wbc:2023"])(
   "connects admitted tournament totals in %s without inferring individual game appearances", id => {
     const edition = japanResultsByTournament.get(id)!;
     for (const identity of edition.identities) {
