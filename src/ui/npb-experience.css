@@ -98,7 +98,7 @@
 .game-competition-nav > [aria-current="page"], .game-competition-nav > [aria-expanded="true"] { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
 .game-schedule [data-international-entry]:not([open]) { display: none; }
 .game-schedule [data-international-entry] summary { min-height: var(--touch); align-content: center; }
-.game-schedule [data-international-entry] .international-count { white-space: nowrap; }
+.game-schedule [data-international-entry] :is(.international-count, .international-date) { white-space: nowrap; }
 .international-player-link {
   position: relative;
   min-height: var(--touch);

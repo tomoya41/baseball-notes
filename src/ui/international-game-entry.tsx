@@ -164,7 +164,9 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
           <p className="inline-note">{apbc2023 || czech2024 || premier122024 ? "打順・バッテリーの記録" : apbc ? "本塁打・登板・捕手の記録" : "先発・バッテリー、本塁打・勝敗投手の記録"}で確認できた試合を掲載。日付は現地時間です。</p>
           <ul className="row-list">{[...appearances].map(([id, dates]) => <InternationalPlayerRow key={id}
             name={playerNames.get(id)} npbPlayerId={npbPlayers.get(id)}>
-            <small>{dates.map(date => formatDate(date, true)).join("、")}</small>
+            <small>{dates.map((date, index) => <span className="international-date" key={date}>
+              {formatDate(date, true)}{index + 1 < dates.length && "、"}
+            </span>)}</small>
           </InternationalPlayerRow>)}</ul>
         </details>}
         <details className="source-note"><summary>収録範囲・出典</summary><p>日本戦の確定スコアを抜粋。左がビジター、右がホームです。
