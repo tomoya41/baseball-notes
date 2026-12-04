@@ -1,6 +1,7 @@
 import { dateInZone } from "../domain/analysis-query";
 import type { Favorite } from "../domain/models";
-import { isFollowedNpbEvent, type NpbPlayerEvents } from "../domain/npb-player-events";
+import type { PlayerEventList } from "../application/npb-player-event-list";
+import { isFollowedNpbEvent } from "../domain/npb-player-events";
 import type { NpbJapanSeries } from "../domain/npb-japan-series";
 import { npbSeasonalHome } from "../domain/npb-seasonal-home";
 import { japanSeriesHomePeriod, japanSeriesHomeSummary } from "./japan-series-home";
@@ -17,18 +18,17 @@ export function relevantJapanSeries(data: NpbJapanSeries, now: number) {
   return !data.series.clinched && !!summary.next && age(summary.next.date, today) >= -1 && age(summary.next.date, today) <= 0 && now - Date.parse(data.observedAt) <= 48 * 3600000;
 }
 
-export function homeMovementRecords(data: NpbPlayerEvents, now: number, favorites: readonly Favorite[]) {
-  if (Date.parse(data.observedAt) > now) return [];
+export function homeMovementRecords(data: PlayerEventList, now: number, favorites: readonly Favorite[]) {
   const today = dateInZone(now, "Asia/Tokyo");
-  const followed = (e: NpbPlayerEvents["events"][number]) => isFollowedNpbEvent(e, favorites);
+  const followed = (e: PlayerEventList["events"][number]) => isFollowedNpbEvent(e, favorites);
   const seen = new Set<string>();
-  return data.events.filter(e => age(e.recordedDate, today) >= 0 && age(e.recordedDate, today) < 14)
+  return data.events.filter(e => Date.parse(e.profileSource?.observedAt ?? data.observedAt) <= now && age(e.recordedDate, today) >= 0 && age(e.recordedDate, today) < 14)
     .slice().sort((a, b) => Number(followed(b)) - Number(followed(a)) || b.recordedDate.localeCompare(a.recordedDate) || a.id.localeCompare(b.id))
     .filter(e => { if (seen.has(e.playerId)) return false; seen.add(e.playerId); return true; }).slice(0, 3)
     .map(event => ({ event, followed: followed(event), player: data.players.find(p => p.playerId === event.playerId)! }));
 }
 
-export function npbHomeContext(now: number, requested: string | null, series: NpbJapanSeries | null, events: NpbPlayerEvents | null, favorites: readonly Favorite[]) {
+export function npbHomeContext(now: number, requested: string | null, series: NpbJapanSeries | null, events: PlayerEventList | null, favorites: readonly Favorite[]) {
   const season = npbSeasonalHome(now, requested);
   const wantsSeries = season.manual ? season.mode === "autumn" : japanSeriesHomePeriod(now);
   const wantsMovements = season.mode === "winter" || season.mode === "autumn" && Number(season.date.slice(8)) >= 20;

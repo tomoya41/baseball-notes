@@ -7,7 +7,7 @@ import { apbc2026BatteryAppearances, apbc2026BatteryRevision, apbc2026GamePitchi
 import { apbc2026Id, apbcIdentities, apbcIdentitySources } from "./apbc-2026-player-identities";
 import { apbcSelections } from "./apbc-2026-selections";
 import { apbc2026Highlights, apbc2026Mvp } from "./apbc-2026-highlights";
-import { czech2024Appearances, czech2024AppearanceSource } from "./samurai-2024-czech-appearances";
+import { czech2024Appearances, czech2024AppearanceSource, czech2024Highlights, czech2024Selections } from "./samurai-2024-czech-appearances";
 import { apbc2023IdentityEvidence, czech2024IdentityEvidence, premier122024IdentityEvidence, wbc2023IdentityEvidence } from "./historical-japan-player-identities";
 import { premier122024JapanStats, premier122024JapanStatsRevision } from "./premier12-2024-japan-stats";
 import { wbc2023JapanStats, wbc2023JapanStatsRevision } from "./wbc-2023-japan-stats";
@@ -50,6 +50,8 @@ type JapanStat = { pageId: number; name: string; gamesPlayed: number } & (
 );
 type JapanStats = { revision: string; verifiedAt: string; players: readonly JapanStat[] };
 export const japanSelectionsByTournament = new Map<string, JapanSelections>([
+  [samurai2024CzechId, { revision: premier122024JapanStatsRevision, verifiedAt: "2026-12-04T12:50:00Z",
+    announcedAsOf: "2024-10-28", players: czech2024Selections }],
   [apbc2023Id, { revision: apbc2023SelectionRevision, verifiedAt: apbc2023SelectionVerifiedAt,
     announcedAsOf: "2023-11-06", players: apbc2023Selections }],
   [apbc2026Id, { revision: "111791999", verifiedAt: "2026-11-19T21:48:00Z",
@@ -88,7 +90,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
     version: roster.revision, url: `https://ja.wikipedia.org/w/index.php?oldid=${roster.revision}`, verifiedAt: roster.verifiedAt });
   const czech2024 = tournamentId === samurai2024CzechId;
   const detailSource = czech2024 ? { revision: czech2024AppearanceSource.sourceRevisionId, verifiedAt: "2026-12-03T23:32:00Z" } : stats;
-  if (detailSource) sources.push({ ...sources[0]!, id: detailSource.revision, sourceId: "jawiki", publisherId: "japanese-wikipedia",
+  if (detailSource && !sources.some(source => source.id === detailSource.revision)) sources.push({ ...sources[0]!, id: detailSource.revision, sourceId: "jawiki", publisherId: "japanese-wikipedia",
     version: detailSource.revision, url: `https://ja.wikipedia.org/w/index.php?oldid=${detailSource.revision}`, verifiedAt: detailSource.verifiedAt });
   if (honors && !sources.some(source => source.id === honors.revision)) sources.push({
     ...sources[0]!, id: honors.revision, sourceId: "enwiki", publisherId: "english-wikipedia",
@@ -114,7 +116,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
     reason: "Corrected Tatsuya Shimizu’s tournament person ID to the pitcher’s article linked in the original results table (3750787 → 3750723). Statistics unchanged.",
     source: { sourceRevisionId: premier122024JapanStatsRevision, sourceRecordId: "投手成績/清水達也 (投手)" },
   }] : [];
-  const gameHighlights = apbc ? apbc2026Highlights : wbc2026 ? wbc2026JapanHighlights : apbc2023 ? apbc2023Highlights : [];
+  const gameHighlights = czech2024 ? czech2024Highlights : apbc ? apbc2026Highlights : wbc2026 ? wbc2026JapanHighlights : apbc2023 ? apbc2023Highlights : [];
   const highlightSource = gameHighlights[0]?.source;
   const gameDates = new Map(games.map(game => [game.id, game.localDate]));
   const appearances = apbc2023 ? [...apbc2023PitcherAppearances, ...apbc2023AdditionalAppearances] : gameHighlights.flatMap(highlight => {
@@ -130,7 +132,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
   appearances.push(...lineupAppearances.filter(row => !present.has(`${row.gameId}|${row.playerId}`)));
   const appearanceSource = czech2024 ? czech2024AppearanceSource : wbc2026 ? { sourceRevisionId: wbc2026LineupRevision, sourceRecordId: "試合結果/先発・バッテリー" }
     : apbc2023 ? { sourceRevisionId: apbc2023SelectionRevision, sourceRecordId: "試合結果/打順・バッテリー" } : highlightSource;
-  const editionRevision = czech2024 ? 2 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
+  const editionRevision = czech2024 ? 3 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
   return internationalTournamentEvidenceSchema.parse({ tournamentId,
     editionRevision: editionRevision + Number(Boolean(honors)), sources, games, playerStats,
     gameHighlights, gamePitching: apbc ? apbc2026GamePitching : apbc2023 ? apbc2023GamePitching : [],

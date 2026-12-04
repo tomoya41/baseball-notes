@@ -8,12 +8,12 @@ import type { Favorite } from "../src/domain/models";
 import { NpbHome } from "../src/ui/npb-product";
 import { NpbHomeLead } from "../src/ui/npb-home-lead";
 import { readNpbJapanSeries } from "../src/application/npb-japan-series-reader";
-import { readNpbPlayerEvents } from "../src/application/npb-player-events-reader";
+import { readNpbPlayerEventList } from "../src/application/npb-player-event-list";
 import { eventFixture } from "./fixtures/npb-player-events";
 import { japanResultFixture } from "./fixtures/npb-japan-series";
 import { buildWikipediaJapanSeries } from "../src/infrastructure/providers/wikipedia-npb-japan-series";
 vi.mock("../src/application/npb-japan-series-reader",()=>({readNpbJapanSeries:vi.fn()}));
-vi.mock("../src/application/npb-player-events-reader",()=>({readNpbPlayerEvents:vi.fn()}));
+vi.mock("../src/application/npb-player-event-list",()=>({readNpbPlayerEventList:vi.fn()}));
 vi.mock("../src/ui/daily-dashboard",()=>({NpbSavedGames:()=> <p data-saved-games>保存済み試合</p>,NpbToday:()=> <p>フォローの試合</p>,NpbPersonalDashboard:()=>null}));
 vi.mock("../src/ui/npb-my",()=>({NpbSavedPlayers:()=>null}));
 vi.mock("../src/ui/npb-hot",()=>({NpbHotSection:()=> <p>HOT未公開</p>}));
@@ -24,7 +24,7 @@ const now = Date.parse("2026-10-30T03:00:00Z");
 function series() { const f = japanResultFixture(); return buildWikipediaJapanSeries(f.archive,f.cs,"b".repeat(64),f.admission,f.review,f.now); }
 function events() { const d=eventFixture();d.observedAt="2026-10-29T23:56:00Z";d.events[0]!.recordedDate="2026-10-29";return d; }
 let root: Root, host: HTMLDivElement;
-beforeEach(()=>{vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);vi.spyOn(Date,"now").mockReturnValue(now);host=document.createElement("div");document.body.append(host);root=createRoot(host);vi.mocked(readNpbJapanSeries).mockResolvedValue(series());vi.mocked(readNpbPlayerEvents).mockResolvedValue(events());});
+beforeEach(()=>{vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);vi.spyOn(Date,"now").mockReturnValue(now);host=document.createElement("div");document.body.append(host);root=createRoot(host);vi.mocked(readNpbJapanSeries).mockResolvedValue(series());vi.mocked(readNpbPlayerEventList).mockResolvedValue(events());});
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks();vi.clearAllMocks();vi.unstubAllGlobals();});
 const toggle=async(el:HTMLDetailsElement)=>act(async()=>{el.open=!el.open;el.dispatchEvent(new Event("toggle"));});
 const click=async(el:HTMLElement)=>act(async()=>el.click());
@@ -59,7 +59,7 @@ it("uses bounded fresh records ahead of the archived series and lazily keeps reg
   expect(host.querySelector(".japan-home-heading h2")).not.toBeNull();
   expect(host.textContent).toContain("結果未収録");
   expect(host.textContent).toContain("HOT未公開");
-  expect(readNpbJapanSeries).toHaveBeenCalledOnce();expect(readNpbPlayerEvents).toHaveBeenCalledOnce();
+  expect(readNpbJapanSeries).toHaveBeenCalledOnce();expect(readNpbPlayerEventList).toHaveBeenCalledOnce();
 });
 it("honors explicit viewing mode in the URL, preserves other queries and prevents the series from taking over follow/standings",async()=>{
   await act(async()=>root.render(home()));
@@ -70,27 +70,27 @@ it("honors explicit viewing mode in the URL, preserves other queries and prevent
   await click(button("フォロー"));expect(host.querySelector("[data-home-focus]")).toBeNull();expect(host.textContent).toContain("フォローの試合");
   await click(button("順位表"));expect(host.querySelector("[data-home-focus]")).toBeNull();expect(host.textContent).toContain("ペナントレース");
   await click(button("トップ"));expect(host.querySelector("[data-home-focus]")?.getAttribute("data-home-focus")).toBe("moves");
-  expect(readNpbJapanSeries).toHaveBeenCalledOnce();expect(readNpbPlayerEvents).toHaveBeenCalledOnce();
+  expect(readNpbJapanSeries).toHaveBeenCalledOnce();expect(readNpbPlayerEventList).toHaveBeenCalledOnce();
 });
 it("skips unrelated static payloads in spring and regular, and does not load anything for a hidden lead",async()=>{
   const render=async(requested:string,visible=true)=>act(async()=>root.render(<MemoryRouter><NpbHomeLead now={now} requested={requested} visible={visible} favorites={[]}/></MemoryRouter>));
   await render("regular");await render("spring");await render("winter",false);
-  expect(readNpbJapanSeries).not.toHaveBeenCalled();expect(readNpbPlayerEvents).not.toHaveBeenCalled();
-  await render("winter");expect(readNpbPlayerEvents).toHaveBeenCalledOnce();
+  expect(readNpbJapanSeries).not.toHaveBeenCalled();expect(readNpbPlayerEventList).not.toHaveBeenCalled();
+  await render("winter");expect(readNpbPlayerEventList).toHaveBeenCalledOnce();
 });
 it("keeps independent movement content if the series fails and gives a safe retry when neither source loads",async()=>{
   vi.mocked(readNpbJapanSeries).mockRejectedValue(Error("unavailable"));
-  vi.mocked(readNpbPlayerEvents).mockRejectedValueOnce(Error("unavailable"));
+  vi.mocked(readNpbPlayerEventList).mockRejectedValueOnce(Error("unavailable"));
   await act(async()=>root.render(home()));
   expect(host.querySelector('[role="status"]')?.textContent).toContain("読み込めません");
   expect(host.textContent).not.toContain("試合なし");
   await click(host.querySelector('[role="status"] button')!);
   expect(host.querySelector("[data-home-focus]")?.getAttribute("data-home-focus")).toBe("moves");
-  expect(readNpbPlayerEvents).toHaveBeenCalledTimes(2);
+  expect(readNpbPlayerEventList).toHaveBeenCalledTimes(2);
 });
 it("personalizes from saved UUIDs without treating photos or a text name as evidence",async()=>{
   const d=events(),p={...d.players[0]!,playerId:"22222222-2222-4222-8222-222222222222",name:"架空次郎"};
-  d.players.push(p);d.events.push({...d.events[0]!,id:"second",playerId:p.playerId,recordedDate:"2026-10-28"});vi.mocked(readNpbPlayerEvents).mockResolvedValue(d);
+  d.players.push(p);d.events.push({...d.events[0]!,id:"second",playerId:p.playerId,recordedDate:"2026-10-28"});vi.mocked(readNpbPlayerEventList).mockResolvedValue(d);
   const favorites=[{league:"NPB",kind:"player",entityId:p.playerId}] as Favorite[];
   await act(async()=>root.render(<MemoryRouter><NpbHomeLead now={now} requested="winter" visible favorites={favorites}/></MemoryRouter>));
   expect(host.querySelector(".player-row strong")?.textContent).toBe(p.name);
@@ -99,18 +99,18 @@ it("personalizes from saved UUIDs without treating photos or a text name as evid
 it("loads an independent lead when a scheduled series snapshot expires within the same JST date, without polling",async()=>{
   const d=series();d.observedAt="2026-10-24T00:00:00Z";d.results=[];d.series.games=d.series.games.slice(1,2);d.series.games[0]!.date="2026-10-26";
   const e=events();e.observedAt="2026-10-25T01:00:00Z";e.events[0]!.recordedDate="2026-10-25";
-  vi.mocked(readNpbJapanSeries).mockResolvedValue(d);vi.mocked(readNpbPlayerEvents).mockResolvedValue(e);
+  vi.mocked(readNpbJapanSeries).mockResolvedValue(d);vi.mocked(readNpbPlayerEventList).mockResolvedValue(e);
   const render=async(at:string)=>act(async()=>root.render(<MemoryRouter><NpbHomeLead now={Date.parse(at)} requested={null} visible favorites={[]}/></MemoryRouter>));
   await render("2026-10-25T23:59:00Z");expect(host.querySelector("[data-home-focus]")?.getAttribute("data-home-focus")).toBe("series");
-  expect(readNpbPlayerEvents).not.toHaveBeenCalled();
+  expect(readNpbPlayerEventList).not.toHaveBeenCalled();
   await render("2026-10-26T00:01:00Z");expect(host.querySelector("[data-home-focus]")?.getAttribute("data-home-focus")).toBe("moves");
-  expect(readNpbJapanSeries).toHaveBeenCalledOnce();expect(readNpbPlayerEvents).toHaveBeenCalledOnce();
+  expect(readNpbJapanSeries).toHaveBeenCalledOnce();expect(readNpbPlayerEventList).toHaveBeenCalledOnce();
 });
 
 it("shows the existing movement lead while the archive loads after the clock enters the series window", async () => {
   const records = events();
   records.events[0]!.recordedDate = "2026-11-05";
-  vi.mocked(readNpbPlayerEvents).mockResolvedValue(records);
+  vi.mocked(readNpbPlayerEventList).mockResolvedValue(records);
   let finishSeries!: (value: Awaited<ReturnType<typeof readNpbJapanSeries>>) => void;
   vi.mocked(readNpbJapanSeries).mockReturnValue(new Promise(resolve => { finishSeries = resolve; }));
   const render = async (at: string) => act(async () => root.render(
@@ -127,5 +127,5 @@ it("shows the existing movement lead while the archive loads after the clock ent
   expect(archive?.open).toBe(false);
   expect(host.querySelector(".japan-home-result")).toBeNull();
   expect(readNpbJapanSeries).toHaveBeenCalledOnce();
-  expect(readNpbPlayerEvents).toHaveBeenCalledOnce();
+  expect(readNpbPlayerEventList).toHaveBeenCalledOnce();
 });

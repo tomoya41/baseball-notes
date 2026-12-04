@@ -34,13 +34,17 @@ it.each([
       panel.dataset.internationalDetail)).toEqual([detail]);
 
     if (tournament === "exhibition:2024:czechia") {
+      const games = [...container.querySelectorAll('section[aria-label="日本代表の試合結果"] > ol > li')];
+      expect(games[0]?.textContent).toContain("日本の本塁打 辰己涼介 1本勝利投手 才木浩人");
+      expect(games[1]?.textContent).toContain("日本の本塁打 森下翔太 1本勝利投手 早川隆久");
       const panel = container.querySelector('[data-international-detail="appearances"]')!;
       const links = [...panel.querySelectorAll("li a")];
       expect(links).toHaveLength(24);
       expect(links.every(link => link.querySelector("strong")?.textContent)).toBe(true);
       const morishita = links.find(link => link.textContent?.includes("森下翔太"));
       expect(morishita?.getAttribute("href")).toBe("/NPB/players/92a02594-a4f7-498c-bb83-8a41855b4645");
-      expect(container.querySelector('[data-international-detail="selections"], [data-international-detail="batting"]')).toBeNull();
+      expect(container.querySelector('[data-international-detail="selections"] summary')?.textContent).toContain("28人");
+      expect(container.querySelector('[data-international-detail="batting"]')).toBeNull();
     }
 
     const select = container.querySelector("select")!;

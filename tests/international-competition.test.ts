@@ -602,17 +602,26 @@ it.each([
   }
   expect(edition.sources[0]?.url).toBe("https://en.wikipedia.org/w/index.php?oldid=1384703135");
   if (opponent === "czechia") {
-    expect(edition.editionRevision).toBe(2);
+    expect(edition.editionRevision).toBe(3);
+    expect(edition.coverage.gameHighlights.status).toBe("partial");
+    expect(edition.gameHighlights.map(row => [row.gameId, row.winningPitcherId, row.homeRuns])).toEqual([
+      [edition.games[0]!.id, "international:player:jawiki:3528446", [{ playerId: "international:player:jawiki:3858956", count: 1 }]],
+      [edition.games[1]!.id, "international:player:jawiki:4236478", [{ playerId: "international:player:jawiki:4037204", count: 1 }]],
+    ]);
     expect(edition.games.map(game => edition.participation.filter(p => p.kind === "appeared" && p.gameId === game.id).length)).toEqual([14, 17]);
     expect(new Set(edition.participation.map(p => p.playerId))).toEqual(new Set(edition.identities.map(p => p.playerId)));
-    expect(edition.identities).toHaveLength(24);
+    expect(edition.identities).toHaveLength(28);
+    const selections = edition.participation.filter(p => p.kind === "selected");
+    expect(selections).toHaveLength(28);
+    expect(selections.filter(p => p.date === "2024-10-28")).toHaveLength(4);
+    expect(new Set(edition.participation.filter(p => p.kind === "appeared").map(p => p.playerId)).size).toBe(24);
     for (const [canonicalId, games] of [
       ["92a02594-a4f7-498c-bb83-8a41855b4645", 2], ["4729b1b3-9896-485a-a41b-0b269ed5b0b6", 1],
     ] as const) {
       expect(japanPlayerTournamentRecords(canonicalId).find(row => row.tournamentId === id))
-        .toMatchObject({ confirmedGames: games, selected: false, stats: [] });
+        .toMatchObject({ confirmedGames: games, selected: true, stats: [] });
     }
-    expect(edition.participation.every(p => p.kind === "appeared" && p.source.sourceRevisionId === "111780580")).toBe(true);
+    expect(edition.participation.every(p => p.source.sourceRevisionId === "111780580")).toBe(true);
     expect(edition.coverage.appearances.status).toBe("partial");
   } else {
     expect(edition.participation).toHaveLength(0);
@@ -621,7 +630,7 @@ it.each([
   expect(edition.playerStats).toHaveLength(0);
   expect(edition.coverage.results.status).toBe("partial");
   for (const field of ["schedule", "selections", "registrations", "playerStats"] as const) {
-    expect(edition.coverage[field].status).toBe("uncollected");
+    expect(edition.coverage[field].status).toBe(field === "selections" && opponent === "czechia" ? "partial" : "uncollected");
   }
 });
 
