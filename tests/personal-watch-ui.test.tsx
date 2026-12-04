@@ -15,7 +15,7 @@ import type { WatchObservation } from "../src/domain/personal-watch";
 import { eventFixture, eventPerson } from "./fixtures/npb-player-events";
 const mocks=vi.hoisted(()=>({read:vi.fn(),events:vi.fn(),online:true,revision:0}));
 vi.mock("../src/application/watch-observations",async()=>({...await vi.importActual("../src/application/watch-observations"),readWatchObservations:mocks.read}));
-vi.mock("../src/application/npb-player-events-reader",()=>({readNpbPlayerEvents:mocks.events}));
+vi.mock("../src/application/npb-player-event-list",()=>({readNpbPlayerEventList:mocks.events}));
 vi.mock("../src/app/mobile-services",()=>({publicNetworkOnline:()=>mocks.online,publicFallbackRevision:()=>mocks.revision}));
 const id="00000000-0000-4000-8000-000000000001",game="npb:game:01234567890123456789",date="2026-10-07",now=Date.parse("2026-10-08T01:00:00Z");
 const observation=(hits=1):WatchObservation=>({key:"game",league:"NPB",kind:"player",entityId:id,name:"非常に長い外国人選手の登録名",rule:"result",season:2026,competition:"regular",effectiveDate:date,generatedAt:null,eventDate:date,coverage:"partial",path:`/NPB/games/${game}`,metric:"Game",values:{gameId:game,gameNumber:1,H:hits},collectionOnly:false,observedAt:now});

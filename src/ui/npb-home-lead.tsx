@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Favorite } from "../domain/models";
 import type { NpbJapanSeries } from "../domain/npb-japan-series";
-import { playerEventLabels, type NpbPlayerEvents } from "../domain/npb-player-events";
+import { playerEventLabels } from "../domain/npb-player-events";
 import { readNpbJapanSeries } from "../application/npb-japan-series-reader";
-import { readNpbPlayerEvents } from "../application/npb-player-events-reader";
+import { readNpbPlayerEventList, type PlayerEventList } from "../application/npb-player-event-list";
 import { npbHomeContext, relevantJapanSeries } from "../presentation/npb-home-context";
 import { SectionHeader } from "./components";
 import { JapanSeriesHomeContent } from "./npb-japan-series-home";
 import { NpbSeasonalHome } from "./npb-seasonal-home";
 
 export function NpbHomeLead({ now, requested, favorites, visible }: { now: number; requested: string | null; favorites: readonly Favorite[]; visible: boolean }) {
-  const [series, setSeries] = useState<NpbJapanSeries | null>(null), [events, setEvents] = useState<NpbPlayerEvents | null>(null);
+  const [series, setSeries] = useState<NpbJapanSeries | null>(null), [events, setEvents] = useState<PlayerEventList | null>(null);
   const [failed, setFailed] = useState(false), [retry, setRetry] = useState(0), [archive, setArchive] = useState(false);
   const context = npbHomeContext(now, requested, series, events, favorites);
   const { wantsSeries, wantsMovements } = context;
@@ -29,7 +29,7 @@ export function NpbHomeLead({ now, requested, favorites, visible }: { now: numbe
       }
       if (!active) return;
       if (wantsMovements && (!candidate || !wantsSeries || !relevantJapanSeries(candidate, now)) && !events) {
-        try { const value = await readNpbPlayerEvents(); if (active) { setEvents(value); setFailed(false); } }
+        try { const value = await readNpbPlayerEventList(); if (active) { setEvents(value); setFailed(false); } }
         catch { if (active) setFailed(true); }
       }
     })();
@@ -43,7 +43,7 @@ export function NpbHomeLead({ now, requested, favorites, visible }: { now: numbe
       <SectionHeader title="選手の動き" action="すべて" to="/NPB/moves" />
       <ol className="row-list">{context.movements.map(({ event, player, followed }) => <li key={event.id}><Link className="player-row" to={`/NPB/moves?player=${event.playerId}`}><span className="player-row__body"><strong>{player.name}</strong><small>{playerEventLabels[event.kind]}{followed && " · フォロー"}</small></span><time dateTime={event.recordedDate}>{event.recordedDate.slice(5).replace("-", "/")}</time></Link></li>)}</ol>
       <details className="source-note"><summary>選手の動きは一部収録 · 出典</summary>
-        <p><a href={events.source.url}>Wikipediaの執筆者</a> · <a href={events.source.licenseUrl}>CC BY-SA 4.0</a></p>
+        <p><a href={events.source.url}>Wikipedia年表</a> · <a href={events.source.licenseUrl}>CC BY-SA 4.0</a></p>
       </details>
       <nav className="home-context-links" aria-label="移籍と契約更改"><Link to="/NPB/moves?kind=trade"><strong>移籍・トレード</strong><small>収録された記載へ</small></Link><Link to="/NPB/moves?kind=contract_renewal"><strong>契約更改</strong><small>{events.events.some(e => e.kind === "contract_renewal") ? "収録された記載へ" : "未収録"}</small></Link></nav>
       <details className="home-tools"><summary>季節の特集</summary><NpbSeasonalHome supporting now={now}/></details>

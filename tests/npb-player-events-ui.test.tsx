@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { NpbPlayerEventsScreen } from "../src/ui/npb-player-events";
 import { NpbSeasonalHome } from "../src/ui/npb-seasonal-home";
 import { NpbFollowedEventRecords } from "../src/ui/npb-followed-event-records";
-import { readNpbPlayerEvents } from "../src/application/npb-player-events-reader";
+import { buildPlayerEventList, readNpbPlayerEventList, type PlayerEventList } from "../src/application/npb-player-event-list";
 import { citation, eventFixture, eventPage, eventPerson, otherEventPerson, retirement } from "./fixtures/npb-player-events";
 import { parseWikipediaPlayerEvents } from "../src/infrastructure/providers/wikipedia-npb-player-events";
 import { appendReviewedNpbEvents } from "../src/infrastructure/providers/npb-event-append";
@@ -15,11 +15,11 @@ import { npbEventQuery } from "../src/domain/npb-event-query";
 import { canonicalDeepLink } from "../src/domain/native-navigation";
 import { portableRoute } from "../src/domain/product-sharing";
 import { clubNewsUrl } from "../src/presentation/npb-club-news";
-vi.mock("../src/application/npb-player-events-reader", () => ({ readNpbPlayerEvents: vi.fn() }));
+vi.mock("../src/application/npb-player-event-list", async importOriginal => ({ ...await importOriginal<typeof import("../src/application/npb-player-event-list")>(), readNpbPlayerEventList: vi.fn() }));
 afterEach(() => { vi.clearAllMocks(); vi.unstubAllGlobals(); });
 function Location() { return <output data-location>{useLocation().search}</output>; }
-async function mount(query = "", favorites: Favorite[] = [], failed = false, home = false, dataset = eventFixture()) {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); vi.mocked(readNpbPlayerEvents).mockImplementation(async () => { if (failed) throw Error("offline"); return dataset; });
+async function mount(query = "", favorites: Favorite[] = [], failed = false, home = false, dataset: PlayerEventList = eventFixture()) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); vi.mocked(readNpbPlayerEventList).mockImplementation(async () => { if (failed) throw Error("offline"); return dataset; });
   const host = document.createElement("div"), root = createRoot(host); document.body.append(host);
   await act(async () => root.render(<MemoryRouter initialEntries={[`/NPB/moves${query}`]}>{home ? <NpbSeasonalHome now={Date.parse("2026-10-30T03:00:00Z")} /> : <NpbPlayerEventsScreen favorites={favorites} />}<Location /></MemoryRouter>));
   return { host, close: async () => { await act(async () => root.unmount()); host.remove(); } };
@@ -35,7 +35,7 @@ it("shows source confidence, exact player/team links and accessible per-record e
     expect(scope.open).toBe(true);
     expect(scope.textContent).toContain("現在の所属・登録状況は、NPBや球団の公式発表でご確認ください。");
     const select = f.host.querySelector("select")!; await act(async () => { select.value = "trade"; select.dispatchEvent(new Event("change", { bubbles: true })); });
-    expect(f.host.textContent).toContain("この条件の記事記載は未収録です"); expect(f.host.querySelector("[data-location]")?.textContent).toContain("kind=trade"); expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(f.host.textContent).toContain("この条件の記事記載は未収録です"); expect(f.host.querySelector("[data-location]")?.textContent).toContain("kind=trade"); expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
   } finally { await f.close(); }
 });
 it("opens the 2026 official FA notice from the FA topic without adding official rows", async () => {
@@ -51,7 +51,7 @@ it("opens the 2026 official FA notice from the FA topic without adding official 
     expect(official.rel).toContain("noreferrer");
     expect(view.host.querySelectorAll(".explorer-result")).toHaveLength(0);
     expect(view.host.textContent).toContain("この条件の記事記載は未収録です");
-    expect(readNpbPlayerEvents).toHaveBeenCalledOnce();
+    expect(readNpbPlayerEventList).toHaveBeenCalledOnce();
   } finally { await view.close(); }
 });
 
@@ -88,8 +88,8 @@ it("keeps each record's exact article revision after an offseason append", async
   } finally { await view.close(); }
 });
 it("does not fetch an invalid deep link or fetch events when Home merely links to them", async () => {
-  const invalid = await mount("?player=not-a-canonical-id"); try { expect(readNpbPlayerEvents).not.toHaveBeenCalled(); expect(invalid.host.textContent).toContain("絞り込み条件"); } finally { await invalid.close(); }
-  const home = await mount("", [], false, true); try { expect(readNpbPlayerEvents).not.toHaveBeenCalled(); expect(home.host.querySelector('a[href="/NPB/moves"]')).not.toBeNull(); } finally { await home.close(); }
+  const invalid = await mount("?player=not-a-canonical-id"); try { expect(readNpbPlayerEventList).not.toHaveBeenCalled(); expect(invalid.host.textContent).toContain("絞り込み条件"); } finally { await invalid.close(); }
+  const home = await mount("", [], false, true); try { expect(readNpbPlayerEventList).not.toHaveBeenCalled(); expect(home.host.querySelector('a[href="/NPB/moves"]')).not.toBeNull(); } finally { await home.close(); }
 });
 it("reads Favorites without mutating them and distinguishes no observed event from no real event", async () => {
   const favorites: Favorite[] = [{ league: "NPB", kind: "player", entityId: eventPerson.playerId, addedAt: "2026-10-19T00:00:00Z" }];
@@ -109,24 +109,24 @@ it("loads followed article records on demand and opens the exact licensed record
     { league: "NPB", kind: "player", entityId: eventPerson.playerId, addedAt: data.observedAt },
     { league: "MLB", kind: "player", entityId: otherEventPerson.playerId, addedAt: data.observedAt },
   ];
-  vi.mocked(readNpbPlayerEvents).mockResolvedValue(data);
+  vi.mocked(readNpbPlayerEventList).mockResolvedValue(data);
   const host = document.createElement("div"), root = createRoot(host);
   try {
     await act(async () => root.render(<MemoryRouter initialEntries={["/NPB/my"]}><Routes>
       <Route path="/NPB/my" element={<NpbFollowedEventRecords favorites={favorites} />} />
       <Route path="/NPB/moves" element={<NpbPlayerEventsScreen favorites={favorites} />} />
     </Routes><Location /></MemoryRouter>));
-    expect(readNpbPlayerEvents).not.toHaveBeenCalled();
+    expect(readNpbPlayerEventList).not.toHaveBeenCalled();
     const panel = host.querySelector("details")!;
     await act(async () => { panel.open = true; panel.dispatchEvent(new Event("toggle")); });
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
     const links = [...panel.querySelectorAll<HTMLAnchorElement>(".player-row")];
     expect(links).toHaveLength(2);
     expect(panel.textContent).not.toContain(otherEventPerson.name);
     expect(panel.querySelector('a[href*="oldid=200"]')).not.toBeNull();
     await act(async () => { panel.open = false; panel.dispatchEvent(new Event("toggle")); });
     await act(async () => { panel.open = true; panel.dispatchEvent(new Event("toggle")); });
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
     const link = links.find(a => a.textContent?.includes("トレード"))!;
     const query = new URL(link.href, "https://example.test").search;
     expect(npbEventQuery(new URLSearchParams(query))).toMatchObject({ event: trade.id, player: eventPerson.playerId });
@@ -139,7 +139,7 @@ it("loads followed article records on demand and opens the exact licensed record
     const clear = [...host.querySelectorAll<HTMLButtonElement>("button")].find(b => b.textContent === "この記録の指定を解除")!;
     await act(async () => clear.click());
     expect(host.querySelectorAll("article")).toHaveLength(2);
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(2);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(2);
   } finally { await act(async () => root.unmount()); }
 });
 it("holds unavailable record IDs without selecting a different record", async () => {
@@ -150,13 +150,13 @@ it("holds unavailable record IDs without selecting a different record", async ()
   } finally { await f.close(); }
   const invalid = await mount("?event=another-kind-of-id");
   try {
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
     expect(invalid.host.textContent).toContain("絞り込み条件");
   } finally { await invalid.close(); }
 });
 it("offers Retry after an acquisition error", async () => {
   const f = await mount("", [], true); try {
-    expect(f.host.textContent).toContain("読み込めません"); vi.mocked(readNpbPlayerEvents).mockResolvedValue(eventFixture());
+    expect(f.host.textContent).toContain("読み込めません"); vi.mocked(readNpbPlayerEventList).mockResolvedValue(eventFixture());
     await act(async () => f.host.querySelector("button")!.click()); expect(f.host.textContent).toContain("架空太郎");
   } finally { await f.close(); }
 });
@@ -169,7 +169,7 @@ it("filters a compound announcement by the participant's own action without losi
     expect(f.host.querySelector('option[value="fa_declaration"]')?.textContent).toContain("未収録");
     const select = f.host.querySelector("select")!; await act(async () => { select.value = "nonrenewal_notice"; select.dispatchEvent(new Event("change", { bubbles: true })); });
     expect(f.host.querySelector("article h2")?.textContent).toBe("架空太郎 · 戦力外通告");
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
   } finally { await f.close(); }
 });
 it("keeps topic links shareable without discarding player, club, name or Follow scope", async () => {
@@ -186,7 +186,7 @@ it("keeps topic links shareable without discarding player, club, name or Follow 
     expect(canonicalDeepLink(`baseballnotes://NPB/moves?${query}`)).toContain('kind=contract_renewal');
     const cold = canonicalDeepLink(`baseballnotes://NPB/moves?${query}`)!;
     expect(new URLSearchParams(cold.split('?')[1]).get('team')).toBe('npb:team:tigers');
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
   } finally { await f.close(); }
 });
 it("filters only explicit trade destinations and origins, retaining source and other filters", async () => {
@@ -213,7 +213,7 @@ it("filters only explicit trade destinations and origins, retaining source and o
     await act(async () => renewal.click());
     expect(f.host.querySelector("[data-location]")?.textContent).not.toContain("direction=");
     expect(f.host.textContent).toContain("契約更改の記録は未収録です");
-    expect(readNpbPlayerEvents).toHaveBeenCalledTimes(1);
+    expect(readNpbPlayerEventList).toHaveBeenCalledTimes(1);
   } finally { await f.close(); }
 });
 it.each(["kind=trade&direction=in", "kind=release&team=npb:team:dragons&direction=out", "kind=trade&team=npb:team:dragons&direction=unknown"])(
@@ -222,7 +222,7 @@ it.each(["kind=trade&direction=in", "kind=release&team=npb:team:dragons&directio
     try {
       expect(npbEventQuery(new URLSearchParams(params)).valid).toBe(false);
       expect(f.host.textContent).toContain("絞り込み条件");
-      expect(readNpbPlayerEvents).not.toHaveBeenCalled();
+      expect(readNpbPlayerEventList).not.toHaveBeenCalled();
     } finally { await f.close(); }
   },
 );
@@ -249,6 +249,27 @@ it("keeps the Home offseason entry compact and does not fetch event or official 
   try {
     expect(f.host.querySelectorAll('.offseason-home-links a')).toHaveLength(2);
     expect(f.host.querySelector('.offseason-home-links a:last-child')?.getAttribute('href')).toBe('/NPB/moves?kind=contract_renewal');
-    expect(readNpbPlayerEvents).not.toHaveBeenCalled();
+    expect(readNpbPlayerEventList).not.toHaveBeenCalled();
   } finally { await f.close(); }
+});
+
+it("opens the reviewed renewal with its player revision and the club announcement", async () => {
+  const data = buildPlayerEventList(eventFixture());
+  const record = data.events[0]!;
+  const view = await mount(`?player=${record.playerId}&event=${record.id}`, [], false, false, data);
+  try {
+    expect(view.host.querySelector("article h2")?.textContent).toBe("小島大河 · 契約更改");
+    expect(view.host.querySelector<HTMLDetailsElement>("article details")?.open).toBe(true);
+    expect([...view.host.querySelectorAll("article a")].map(link => link.getAttribute("href"))).toContain("https://ja.wikipedia.org/w/index.php?curid=5156099&oldid=112013338");
+    expect(view.host.querySelector('article a[href*="seibulions.jp/news/detail/202601111198.html"]')).not.toBeNull();
+    expect(view.host.querySelector('.club-news-panel')).toBeNull();
+  } finally { await view.close(); }
+});
+it("keeps the Marines notice available when offline without linking either pitcher to a player ID", async () => {
+  const view = await mount("?kind=contract_renewal&team=npb:team:marines", [], true);
+  try {
+    expect(view.host.textContent).toContain("読み込めません");
+    expect(view.host.querySelector('.club-news-panel a[href*="/20261201-03.html"]')).not.toBeNull();
+    expect(view.host.querySelector("article")).toBeNull();
+  } finally { await view.close(); }
 });
