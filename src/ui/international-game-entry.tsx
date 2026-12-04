@@ -10,7 +10,6 @@ import { premier122024JapanStatsRevision, premier122024JapanStatsVerification } 
 import { wbc2023JapanStatsRevision, wbc2023JapanStatsVerification } from "../data/wbc-2023-japan-stats";
 import { wbc2026LineupRevision } from "../data/wbc-2026-japan-lineups";
 import { wbc2026OfficialBoxes } from "../data/wbc-2026-japan-highlights";
-import { czech2024Names } from "../data/samurai-2024-czech-appearances";
 import { samurai2024CzechId, samuraiInternationalOfficialBoxes } from "../data/samurai-exhibitions";
 import { samurai2026OfficialBoxes } from "../data/samurai-2026-club-exhibitions";
 import { metrics, ratio } from "../domain/metrics";
@@ -53,7 +52,6 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
   const apbc2023 = tournament.id === apbc2023Id;
   const czech2024 = tournament.id === samurai2024CzechId;
   const playerNames = new Map([
-    ...(czech2024 ? czech2024Names : []),
     ...(roster?.players.map(player => [player.id, player.name] as const) ?? []),
     ...(edition?.playerStats.map(player => [player.playerId, player.name] as const) ?? []),
   ]);
@@ -173,6 +171,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
             const officialBox = exhibitionBoxes.get(game.localDate!);
             return officialBox && <a key={game.id} href={officialBox}>{formatDate(game.localDate, true)}の公式試合記録</a>;
           })}</div>}
+          {czech2024 && <p><a href="https://www.japan-baseball.jp/jp/news/press/20241028_1.html">チェコ戦の代表メンバー（10月28日の変更後）</a></p>}
           {honors && <p><a href={honors.official}>大会表彰の公式発表</a></p>}
           {officialBoxes && (highlights.size > 0 || outings.size > 0) && <>
             <p>{outings.size ? "登板と投球回を収録。防御率や奪三振、打撃の大会通算成績は未収録です。" :
@@ -189,7 +188,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
           </p>}
           {sources?.map(source => <p key={source.id}><a href={source.url}>{
             statsCoverage?.status === "partial" && statsCoverage.source.sourceRevisionId === source.id ? "日本語版の大会通算成績" :
-              czech2024 && source.id === premier122024JapanStatsRevision ? "日本語版のチェコ戦の打順・バッテリー" :
+              czech2024 && source.id === premier122024JapanStatsRevision ? "日本語版の代表メンバー・チェコ戦の試合記録" :
               source.id === apbc2026BatteryRevision ? "日本語版の登板・投球回・捕手の記録" :
               source.id === String(apbc2023Revision) ? "日本語版の試合結果・投球回・表彰" :
               source.id === wbc2026LineupRevision ? "日本語版の代表選手・先発・バッテリー" :
