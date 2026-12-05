@@ -35,7 +35,7 @@ it("retains prior records when appending separate club agreement evidence and av
   expect(list.events.filter(e => e.playerId === declaration.playerId).map(e => e.kind)).toEqual(["fa_agreement", "fa_declaration"]);
   expect(list.players.filter(p => p.playerId === declaration.playerId)).toHaveLength(1);
   expect(list.events.filter(e => e.kind === "fa_agreement").map(e => e.relatedTeamIds)).toEqual([
-    ["npb:team:eagles", "npb:team:carp"], ["npb:team:dragons", "npb:team:tigers"],
+    ["npb:team:eagles", "npb:team:carp"], ["npb:team:buffaloes", "npb:team:tigers"], ["npb:team:dragons", "npb:team:tigers"],
   ]);
   const improved = { ...base, players: [...base.players, uebayashi!.identity], events: [...base.events, uebayashi!.event] };
   expect(buildPlayerEventList(improved).events.filter(e => e.playerId === uebayashi!.identity.playerId)).toEqual([uebayashi!.event]);
