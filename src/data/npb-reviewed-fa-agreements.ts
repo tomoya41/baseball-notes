@@ -40,4 +40,23 @@ export const reviewedFaAgreements = [
       officialLabel: "広島の契約合意発表", officialUrl: "https://www.carp.co.jp/news/20261203_01",
     },
   },
+  {
+    identity: eventIdentitySchema.parse({
+      playerId: "a4d91a39-9764-409c-978a-d73d4af0deec", npbId: "51255138", wikidataId: "Q60685509",
+      name: "中川圭太", article: "中川圭太", identityRevision: 111937927,
+    }),
+    event: playerEventSchema.parse({
+      id: "npb:event:2ee0fb7657e054fc7a3e3a6f", playerId: "a4d91a39-9764-409c-978a-d73d4af0deec", kind: "fa_agreement", recordedDate: "2026-11-28",
+      announcementDate: null, effectiveDate: null, status: "encyclopedia_record",
+      relatedTeamIds: ["npb:team:buffaloes", "npb:team:tigers"], fromTeamId: null, toTeamId: null,
+      sourceRevision: 111937927, statementSha256: "f8770943f228294aa1f1aae344a7dcc9c81f29b79c3cc68c30160a3e9fb812cd",
+      excerpt: "中川圭太が阪神と選手契約を結ぶことで合意した。",
+    }),
+    source: {
+      url: "https://ja.wikipedia.org/w/index.php?curid=3885904&oldid=111937927",
+      contentSha256: "30996829d55e1d1356c3b8d649d34387d391e5b0b57879ffadeea83e4b3d4be2", observedAt: "2026-12-04T23:51:51Z",
+      licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+      officialLabel: "阪神の契約合意発表", officialUrl: "https://score.hanshintigers.jp/news/topics/info_11457.html",
+    },
+  },
 ];

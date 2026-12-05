@@ -16,6 +16,7 @@ it.each([
   ["apbc:2023", "section=appearances", "appearances"],
   ["apbc:2023", "section=selections", "selections"],
   ["wbc:2023", "statRole=batting", "batting"],
+  ["wbc:2023", "section=appearances", "appearances"],
   ["premier12:2024", "statRole=pitching", "pitching"],
   ["premier12:2024", "section=appearances", "appearances"],
 ])("opens only the requested detail from a profile or shared link for %s (%s)", async (tournament, selection, detail) => {
@@ -54,6 +55,15 @@ it.each([
       const morishita = [...panel.querySelectorAll("li a")].find(link => link.textContent?.includes("森下翔太"));
       expect(morishita?.querySelector("small")?.textContent?.split("、")).toHaveLength(9);
       expect(container.querySelectorAll('a[href*="/score/202411"][href$="/table.html"]').length).toBeGreaterThanOrEqual(9);
+    }
+
+    if (tournament === "wbc:2023") {
+      const panel = container.querySelector('[data-international-detail="appearances"]')!;
+      expect(panel.querySelectorAll("li")).toHaveLength(27);
+      const ohtani = [...panel.querySelectorAll("li")].find(row => row.querySelector("strong")?.textContent === "大谷翔平");
+      expect(ohtani?.querySelector("a")).toBeNull();
+      expect(ohtani?.querySelectorAll("time, .international-date")).toHaveLength(7);
+      expect(panel.querySelectorAll("li a")).toHaveLength(16);
     }
 
     const select = container.querySelector("select")!;
@@ -223,14 +233,14 @@ it("opens real official tournament links alongside the domestic Games route with
       select.value = "international:tournament:wbc:2023";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     });
-    expect(entry.querySelector(".hub-links a")?.getAttribute("href")).toBe("https://www.japan-baseball.jp/jp/team/topteam/2023/wbc/overview.html");
+    expect(entry.querySelector('.hub-links a[href="https://www.japan-baseball.jp/jp/team/topteam/2023/wbc/overview.html"]')).not.toBeNull();
     expect(entry.querySelectorAll("ol.row-list > li")).toHaveLength(7);
     expect(entry.textContent).toContain("アメリカ 2 − 3 日本");
     expect(entry.textContent).not.toContain("宗山塁");
     expect(entry.textContent).not.toContain("勝利投手");
     expect(entry.textContent).not.toContain("登板・投球回");
     const formerWbcLinks = [...entry.querySelectorAll('a[href*="/NPB/players/"]')];
-    expect(formerWbcLinks).toHaveLength(18);
+    expect(formerWbcLinks).toHaveLength(34);
     expect(formerWbcLinks.some(link => link.textContent?.includes("大谷翔平"))).toBe(false);
     expect(entry.textContent).toContain("打撃成績 · 16人");
     expect(entry.textContent).toContain("投球成績 · 14人");
