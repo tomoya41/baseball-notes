@@ -13,6 +13,7 @@ import { premier122024Id, premier122024Appearances, premier122024AppearanceSourc
 import { premier122024JapanStats, premier122024JapanStatsRevision } from "./premier12-2024-japan-stats";
 import { wbc2023Id, wbc2023Appearances, wbc2023AppearanceSource } from "./wbc-2023-japan-appearances";
 import { wbc2023JapanStats, wbc2023JapanStatsRevision } from "./wbc-2023-japan-stats";
+import { premier122024Highlights, wbc2023Highlights, wbc2023Selections } from "./japan-past-tournament-highlights";
 import { wbc2026JapanHighlights } from "./wbc-2026-japan-highlights";
 import { wbc2026Id, wbc2026LineupAppearances, wbc2026LineupRevision } from "./wbc-2026-japan-lineups";
 import { wbc2026IdentityEvidence } from "./wbc-2026-player-identities";
@@ -50,6 +51,11 @@ type JapanStat = { pageId: number; name: string; gamesPlayed: number } & (
 );
 type JapanStats = { revision: string; verifiedAt: string; players: readonly JapanStat[] };
 export const japanSelectionsByTournament = new Map<string, JapanSelections>([
+  [wbc2023Id, { revision: wbc2023JapanStatsRevision, verifiedAt: "2026-12-21T14:17:23Z",
+    announcedAsOf: "2023-03-14", players: wbc2023Selections }],
+  // The October 28 announcement explicitly covered both the Czech series and Premier12.
+  [premier122024Id, { revision: premier122024JapanStatsRevision, verifiedAt: "2026-12-21T14:17:23Z",
+    announcedAsOf: "2024-10-28", players: czech2024Selections }],
   [samurai2024CzechId, { revision: premier122024JapanStatsRevision, verifiedAt: "2026-12-04T12:50:00Z",
     announcedAsOf: "2024-10-28", players: czech2024Selections }],
   [apbc2023Id, { revision: apbc2023SelectionRevision, verifiedAt: apbc2023SelectionVerifiedAt,
@@ -118,7 +124,8 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
     reason: "Corrected Tatsuya Shimizu’s tournament person ID to the pitcher’s article linked in the original results table (3750787 → 3750723). Statistics unchanged.",
     source: { sourceRevisionId: premier122024JapanStatsRevision, sourceRecordId: "投手成績/清水達也 (投手)" },
   }] : [];
-  const gameHighlights = czech2024 ? czech2024Highlights : apbc ? apbc2026Highlights : wbc2026 ? wbc2026JapanHighlights : apbc2023 ? apbc2023Highlights : [];
+  const gameHighlights = wbc2023 ? wbc2023Highlights : premier122024 ? premier122024Highlights
+    : czech2024 ? czech2024Highlights : apbc ? apbc2026Highlights : wbc2026 ? wbc2026JapanHighlights : apbc2023 ? apbc2023Highlights : [];
   const highlightSource = gameHighlights[0]?.source;
   const gameDates = new Map(games.map(game => [game.id, game.localDate]));
   const appearances = apbc2023 ? [...apbc2023PitcherAppearances, ...apbc2023AdditionalAppearances] : gameHighlights.flatMap(highlight => {
@@ -134,7 +141,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
   appearances.push(...lineupAppearances.filter(row => !present.has(`${row.gameId}|${row.playerId}`)));
   const appearanceSource = czech2024 ? czech2024AppearanceSource : premier122024 ? premier122024AppearanceSource : wbc2023 ? wbc2023AppearanceSource : wbc2026 ? { sourceRevisionId: wbc2026LineupRevision, sourceRecordId: "試合結果/先発・バッテリー" }
     : apbc2023 ? { sourceRevisionId: apbc2023SelectionRevision, sourceRecordId: "試合結果/打順・バッテリー" } : highlightSource;
-  const editionRevision = czech2024 ? 3 : premier122024 || wbc2023 ? 4 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
+  const editionRevision = czech2024 ? 3 : premier122024 || wbc2023 ? 5 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
   return internationalTournamentEvidenceSchema.parse({ tournamentId,
     editionRevision: editionRevision + Number(Boolean(honors)), sources, games, playerStats,
     gameHighlights, gamePitching: apbc ? apbc2026GamePitching : apbc2023 ? apbc2023GamePitching : [],
