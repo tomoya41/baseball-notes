@@ -41,8 +41,10 @@ function eventClubCaption(event: EventListRecord) {
 function EventEvidence({ event: e, dataset, selected = false }: { event: EventListRecord; dataset: PlayerEventList; selected?: boolean }) {
   const p = dataset.players.find(p => p.playerId === e.playerId)!;
   if (e.profileSource) return <details open={selected || undefined}><summary>記載内容・出典</summary>
-    <p>{e.excerpt}</p><a href={e.profileSource.officialUrl} target="_blank" rel="noreferrer">{e.profileSource.officialLabel} ↗</a>
-    <p className="inline-note"><a href={e.profileSource.url}>選手記事のこの版・執筆者</a>の要約。要約にも同じライセンスが適用されます（<a href={e.profileSource.licenseUrl}>CC BY-SA 4.0</a>）。</p>
+    <p>{e.excerpt}</p>
+    {e.kind === "fa_agreement" && <p className="inline-note">日付は球団発表日です。NPBの公示日とは異なる場合があります。</p>}
+    <a href={e.profileSource.officialUrl} target="_blank" rel="noreferrer">{e.profileSource.officialLabel} ↗</a>
+    <p className="inline-note"><a href={e.profileSource.url}>選手記事のこの版・執筆者</a>を要約（<a href={e.profileSource.licenseUrl}>CC BY-SA 4.0</a>） · {new Date(e.profileSource.observedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}取得</p>
   </details>;
   return <details open={selected || undefined}><summary>記載内容・出典</summary><p>{e.excerpt}</p><p className="inline-note">原文を抜粋・分類し、リンクと脚注を省略。文の一部を抜き出す際は原文の主語を補っています。</p>
     <a href={`https://ja.wikipedia.org/w/index.php?curid=${dataset.source.pageId}&oldid=${e.sourceRevision}`} target="_blank" rel="noreferrer">元記事のこの版・執筆者</a><span> · </span><a href={`https://ja.wikipedia.org/w/index.php?title=${encodeURIComponent(p.article)}&oldid=${p.identityRevision}`} target="_blank" rel="noreferrer">選手ID照合の記事</a>
@@ -109,7 +111,7 @@ export function NpbPlayerEventsScreen({ favorites = [] }: { favorites?: Favorite
     {valid && kind === "fa_declaration" && <a className="section-action event-official-link" href="https://npb.jp/announcement/2026/fa_filed.html" target="_blank" rel="noreferrer">2026年のFA宣言選手をNPB公式で確認 <span aria-hidden="true">↗</span></a>}
     {valid && kind === "fa_agreement" && <a className="section-action event-official-link" href="https://npb.jp/announcement/2026/fa_signed.html" target="_blank" rel="noreferrer">契約締結合意のNPB公示 <span aria-hidden="true">↗</span></a>}
     {!valid ? <DataState kind="unsupported" title="年度・選手・球団・絞り込み条件を確認してください" /> : failed ? <><DataState kind="source-unavailable" title="選手の動きを読み込めません" /><button type="button" onClick={retry}>再試行</button></> : !dataset ? <LoadingSkeleton /> : <>
-      <p className="inline-note">Wikipediaの記事から一部収録 · {dataset.events.length}件・{dataset.players.length}選手 · 年表取得 {new Date(dataset.observedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}</p>
+      <p className="inline-note">一部収録 · {dataset.players.length}人・{dataset.events.length}件</p>
       {event && <button type="button" className="text-button" onClick={() => change("event", "")}>この記録の指定を解除</button>}
       {team && kind === "trade" && <nav className="event-topics event-directions" aria-label={`${clubName(team)}のトレード方向`}>
         <strong>{clubName(team)}</strong>
@@ -123,15 +125,15 @@ export function NpbPlayerEventsScreen({ favorites = [] }: { favorites?: Favorite
         {player && <p>指定した選手の記事記載に絞っています。<button type="button" onClick={() => change("player", "")}>選手の指定を解除</button></p>}
       </div></details>
       {!matching.length ? <DataState kind="no-data" title={kind==="contract_renewal"?(dataset.events.some(e => e.kind === kind) ? "この条件の契約更改は未収録です" : "契約更改の記録は未収録です"):follow ? "フォローに関連する記事記載は未収録です" : "この条件の記事記載は未収録です"} detail="出来事がなかった、移籍していない、という意味ではありません。" /> : <><p role="status">{matching.length}件 · {page}ページ</p><div className="row-list">{visible.map(e => { const p = dataset.players.find(p => p.playerId === e.playerId)!; return <article className="explorer-result" key={e.id}>
-        <p className="inline-note">{e.recordedDate} · 出来事の日付（記事記載）</p><h2><Link to={`/NPB/players/${e.playerId}`}>{p.name}</Link> · {playerEventLabels[e.kind]}</h2>
+        <p className="inline-note">{e.recordedDate}{e.kind === "fa_agreement" && e.profileSource && " · 球団発表"}</p><h2><Link to={`/NPB/players/${e.playerId}`}>{p.name}</Link> · {playerEventLabels[e.kind]}</h2>
         <p>{eventClubCaption(e)}</p>
         <EventEvidence event={e} dataset={dataset} selected={event === e.id} />
         <div className="hub-links"><Link to={`/NPB/players/${e.playerId}`}>選手ページ →</Link>{e.relatedTeamIds.map(t => <Link key={t} to={`/NPB/teams/${t}`}>{clubName(t)} →</Link>)}</div>
       </article>; })}</div><nav className="explorer-pagination" aria-label="選手の動きのページ"><button disabled={page <= 1} onClick={() => change("page", String(page - 1))}>前へ</button><span>{page} / {Math.ceil(matching.length / 15)}</span><button disabled={page * 15 >= matching.length} onClick={() => change("page", String(page + 1))}>次へ</button></nav></>}
       <details className="source-note"><summary>収録範囲・出典</summary>
-        <p>年表の参照版：{new Date(dataset.source.revisionAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（日本時間）。各記録の参照版は「記載内容・出典」で確認できます。</p>
+        <p>年表の取得日 {new Date(dataset.observedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })} · 参照版 {new Date(dataset.source.revisionAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（日本時間）。各記録の参照版は「記載内容・出典」で確認できます。</p>
         <p>現在の所属・登録状況は、NPBや球団の公式発表でご確認ください。</p>
-        <p>年表・選手記事から一部を収録しています。ポスティングの容認・申請・移籍成立は別の出来事です。</p>
+        <p>Wikipediaの年表と選手記事から一部を収録しています。ポスティングの容認・申請・移籍成立は別の出来事です。</p>
       </details>
     </>}
     {valid && kind === "contract_renewal" && !player && !event && !follow && !query && <ClubNews team={team} />}

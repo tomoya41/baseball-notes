@@ -26,7 +26,7 @@ async function mount(query = "", favorites: Favorite[] = [], failed = false, hom
 }
 it("shows source confidence, exact player/team links and accessible per-record evidence without official certification", async () => {
   const f = await mount(); try {
-    expect(f.host.textContent).toContain("選手の動き"); expect(f.host.textContent).toContain("Wikipediaの記事から一部収録"); expect(f.host.textContent).toContain("今季限り");
+    expect(f.host.textContent).toContain("選手の動き"); expect(f.host.querySelector(".source-note")?.textContent).toContain("Wikipediaの年表と選手記事"); expect(f.host.textContent).toContain("今季限り");
     expect(f.host.querySelector(`a[href="/NPB/players/${eventPerson.playerId}"]`)).not.toBeNull(); expect(f.host.querySelector('a[href*="oldid=200"]')).not.toBeNull();
     expect(f.host.textContent).toContain("CC BY-SA 4.0"); expect(f.host.textContent).not.toContain("現在所属：阪神");
     const scope = f.host.querySelector<HTMLDetailsElement>("details.source-note")!;
@@ -255,7 +255,7 @@ it("keeps the Home offseason entry compact and does not fetch event or official 
 
 it("opens the reviewed renewal with its player revision and the club announcement", async () => {
   const data = buildPlayerEventList(eventFixture());
-  const record = data.events[0]!;
+  const record = data.events.find(e => e.kind === "contract_renewal")!;
   const view = await mount(`?player=${record.playerId}&event=${record.id}`, [], false, false, data);
   try {
     expect(view.host.querySelector("article h2")?.textContent).toBe("小島大河 · 契約更改");
@@ -279,10 +279,15 @@ it("displays the FA agreement by either club with the verified notice and keeps 
   const view = await mount("?kind=fa_agreement&team=npb:team:carp", [], false, false, list);
   try {
     const articles = view.host.querySelectorAll("article");
-    expect(articles).toHaveLength(1);
-    expect(articles[0]?.querySelector("h2")?.textContent).toBe("太田光 · FA契約合意");
-    expect(articles[0]?.textContent).toContain("楽天 → 広島");
-    expect(articles[0]?.querySelector('a[href="https://www.carp.co.jp/news/20261203_01"]')).not.toBeNull();
+    expect(articles).toHaveLength(3);
+    expect(articles[0]?.textContent).toContain("2026-12-08 · 球団発表");
+    expect(articles[0]?.textContent).toContain("森下暢仁 · FA契約合意");
+    expect(articles[0]?.textContent).toContain("広島 → ソフトバンク");
+    expect(articles[0]?.querySelector("details")?.textContent).toContain("NPBの公示日");
+    expect(articles[1]?.querySelector("h2")?.textContent).toBe("太田光 · FA契約合意");
+    expect(articles[1]?.textContent).toContain("楽天 → 広島");
+    expect(articles[1]?.querySelector('a[href="https://www.carp.co.jp/news/20261203_01"]')).not.toBeNull();
+    expect(articles[2]?.textContent).toContain("坂倉将吾 · FA契約合意");
     expect(view.host.querySelector('.event-official-link')?.getAttribute('href')).toBe("https://npb.jp/announcement/2026/fa_signed.html");
   } finally { await view.close(); }
 });
