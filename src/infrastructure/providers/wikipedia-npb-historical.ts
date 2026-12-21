@@ -55,8 +55,19 @@ export function parseWikipediaHistorical(raw: unknown, bridge: HistoricalBridge,
   for (const role of ["batting", "pitching"] as const) {
     const heading = role === "batting" ? "年度別打撃成績" : "年度別投手成績";
     const section = new RegExp(`^={2,4}\\s*${heading}\\s*={2,4}\\s*$`, "m").exec(visibleText);
-    if (!section) continue;
-    const after = visibleText.slice(section.index + section[0].length);
+    let after: string;
+    if (section) {
+      after = visibleText.slice(section.index + section[0].length);
+    } else {
+      // Tai's reviewed article places the single season directly under 詳細情報.
+      // Bind the exception to the original row, never scan unrelated unlabelled tables.
+      if (role !== "pitching" || page.title !== "泰勝利" || revision.revid !== 112015301 ||
+          bridge.playerId !== "25613367-b535-4f54-adf1-da48f533b08a" || bridge.wikidataId !== "Q110403644" ||
+          bridge.npbId !== "61065155" || !visibleText.includes("{{NPB|61065155}}")) continue;
+      const first = /^== 詳細情報 ==\n(\{\|\{\{投手成績\|リーグ=日本野球機構\}\}\n\|-\n[^\n]+\n[^\n]+\n[^\n]+)\n\|-\n!colspan="2"\|通算：1年$/m.exec(visibleText)?.[1];
+      if (!first || createHash("sha256").update(first).digest("hex") !== "5fda5eb824ca53d3f12a0b60e54597a8aeb06c990131e22fdc01bdc4bdfa6bf2") continue;
+      after = first + "\n|}";
+    }
     // These templates have fixed identical numeric columns regardless of the league-link parameter.
     // Template revisions 107218506 / 108239117 independently confirm their headers.
     const boundary = after.search(/^={2,3}[^=]/m), scope=boundary<0?after:after.slice(0,boundary);
