@@ -1,9 +1,11 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { reviewedRegularRates } from "../../data/npb-historical-reviewed-rates";
 import { historicalBattingKeys, historicalPitchingKeys, historicalRates, npbHistoricalRowSchema, type NpbHistoricalRow } from "../../domain/npb-historical";
 import { npbCompetitionAggregateSchema, type NpbCompetitionAggregate } from "../../domain/npb-competition";
 
-const teams: Record<string, string> = { "巨人": "giants", "阪神": "tigers", "中日": "dragons", "広島": "carp", "ヤクルト": "swallows", "DeNA": "baystars", "ソフトバンク": "hawks", "日本ハム": "fighters", "西武": "lions", "ロッテ": "marines", "楽天": "eagles", "オリックス": "buffaloes" };
+type ClubSlug = NpbHistoricalRow["teamId"] extends `npb:team:${infer Slug}` ? Slug : never;
+const teams: Record<string, ClubSlug> = { "巨人": "giants", "阪神": "tigers", "中日": "dragons", "広島": "carp", "ヤクルト": "swallows", "DeNA": "baystars", "ソフトバンク": "hawks", "日本ハム": "fighters", "西武": "lions", "ロッテ": "marines", "楽天": "eagles", "オリックス": "buffaloes" };
 const pageSchema = z.object({ title: z.string(), pageprops: z.object({ wikibase_item: z.string() }), revisions: z.array(z.object({ revid: z.number().int().positive(), timestamp: z.iso.datetime(), slots: z.object({ main: z.object({ content: z.string() }) }) })).length(1) });
 export type HistoricalBridge = { playerId: string; wikidataId: string; npbId: string; identityScope?: "historical_only" | undefined; sourceObservedAt?: string | undefined };
 const plain = (text: string) => text.replace(/'''?/g, "").replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_,title: string,label?:string) => label ?? title).trim();
@@ -116,6 +118,17 @@ export function parseWikipediaHistorical(raw: unknown, bridge: HistoricalBridge,
         metrics = Object.fromEntries(keys.map((key,i)=>[key, key === "outsRecorded" ? inningsToOuts(plain(grid[i+2]!)) : numeric(grid[i+2]!) ]));
         // Some source tables print .000 without any decisions. That is unavailable, not a 0% win rate.
         if (role === "pitching" && metrics.W === 0 && metrics.L === 0 && metrics.WPCT === 0) metrics.WPCT = null;
+        const review = reviewedRegularRates({ playerId: bridge.playerId, season: Number(year), teamId: `npb:team:${team}`, role });
+        if (review && review.digest === createHash("sha256").update(JSON.stringify([
+          bridge.playerId, bridge.npbId, bridge.wikidataId, page.title, revision.revid, Number(year), team, role, grid,
+        ])).digest("hex")) {
+          const rates = historicalRates(role, metrics);
+          for (const key of review.fields) {
+            const rate = rates[key];
+            if (rate == null || !Number.isFinite(rate)) throw Error("Reviewed rate requires complete components");
+            metrics[key] = Number(rate.toFixed(key === "WHIP" ? 2 : 3));
+          }
+        }
         rows.push(npbHistoricalRowSchema.parse({ playerId:bridge.playerId,season:Number(year),teamId:`npb:team:${team}`,role,metrics }));
       } catch (e) {
         issues.push({ role, year:yearText, reason:e instanceof z.ZodError ? e.issues.map(i=>i.message).join("; ") : (e as Error).message, cells:grid, ...(metrics?{expectedRates:historicalRates(role,metrics)}:{}) });

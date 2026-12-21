@@ -65,3 +65,20 @@ v10は602人・3,526行で、一部収録。Directoryとは581人が接続。記
 [日本語版Wikipediaの固定版](https://ja.wikipedia.org/w/index.php?oldid=112015301)（CC BY-SA 4.0）の「詳細情報」直下にある楽天の投手成績を、[NPBの本人ページ](https://npb.jp/bis/players/61065155.html)と[球団の公式記録](https://npb.jp/bis/2025/stats/idp1_e.html)で照合した。本人ID・出典版・表の先頭行のハッシュが一致する場合だけ既存の検証に通す。6登板、19アウト、14奪三振、自責点0。7安打と3四球からWHIPは1.58。2026年や通算欄は含めない。
 
 検証用DBで2回の投入と読戻しを確認。v11は603人・3,527行の一部収録で、旧3,526行と既存の本人IDに変更なし。v10の公開URL27件はHTTP本文と照合して保持。追加分の入力SHA-256は `95ef728b8f289b3fb9997a0999d6ebff6864cbc353c67028cdf1d0f98130e944`、追加gzipは `65c8a2236eb4ab6812dfc48a6e25e5703c4b4b7b02000664a32487db332fae3a`。v10とこの追加分を既存の append-npb-historical-players.ts で結合した。
+
+### 2026-12-22　同じ出典版の年度成績を6行復旧（v12）
+
+v11でDirectoryに接続済み、かつ2025年の行がない36人について、元記事の版・本文SHA-256・Wikidata IDを再照合した。日本語版Wikipediaの執筆者による下記固定版（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)）を加工。NPB公式ページは照合にのみ使用した。すでに採用したカウント項目の定義を使い、打撃では打数・安打・塁打・四死球・犠飛、投球では被安打・与四球・投球アウト数から対象の率を再計算した。
+
+| 選手・出典版 | 年度 | NPB照合 | 再計算した項目 |
+|---|---|---|---|
+| [角中勝也](https://ja.wikipedia.org/w/index.php?oldid=111036186) | 2025 | [ロッテ](https://npb.jp/bis/players/41545114.html) | 出塁率 .294、長打率 .238 |
+| [関根大気](https://ja.wikipedia.org/w/index.php?oldid=110629182) | 2025 | [DeNA](https://npb.jp/bis/players/31935139.html) | 出塁率 .174、長打率 .304 |
+| [山本泰寛](https://ja.wikipedia.org/w/index.php?oldid=111176376) | 2025 | [中日](https://npb.jp/bis/players/93195132.html) | OPS .588 |
+| [伏見寅威](https://ja.wikipedia.org/w/index.php?oldid=111124246) | 2025 | [日本ハム](https://npb.jp/bis/players/61065137.html) | 出塁率 .294、長打率 .310 |
+| [堀岡隼人](https://ja.wikipedia.org/w/index.php?oldid=111205866) | 2025 | [DeNA](https://npb.jp/bis/players/71875134.html) | WHIP 1.92 |
+| [池田陵真](https://ja.wikipedia.org/w/index.php?oldid=111120891) | 2023 | [オリックス](https://npb.jp/bis/players/41145155.html) | 出塁率 .308 |
+
+ID、出典版、年度、球団、役割、展開後の全セルのハッシュが一致する場合だけ該当の率を計算し直し、通常のスキーマで検証する。伊藤光の打数、緒方理貢の三塁打・塁打、石黒佑弥の勝敗など、構成値の食い違いが残る3行は保留。
+
+既存の import-npb-historical-wikipedia.ts で2000〜2025年の対象36人を検証用DBへ投入し、再投入と読戻しを確認。append-npb-historical-players.ts の明示オプション `--reviewed-rate-replay` で固定したv11と検証済み再取込ファイルの組だけを使用。既存175行・本人情報との一致を確認し、差分6行を追加。verify-npb-historical-expansion.ts で旧3,527行の変更・欠落・ID変更は全て0件。計603人・3,533行で一部収録を維持。v11の旧URL27件は公開HTTP本文の一致を確認して保持。
