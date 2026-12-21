@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { appendHistoricalPlayers } from "../scripts/append-npb-historical-players";
+import { appendHistoricalPlayers, recoveredRateRows } from "../scripts/append-npb-historical-players";
 import { historicalPitchingKeys, npbHistoricalDatasetSchema } from "../src/domain/npb-historical";
 
 const knownBridge = { playerId: "3be0c6a2-b9d5-4bed-879d-55f49a597149", npbId: "21325157", wikidataId: "Q115529840" };
@@ -36,4 +36,14 @@ it("rejects existing players, unverified identities and additions without a row"
   const invalid = dataset({ ...knownBridge, npbId: "99999999" }, addition.observedAt);
   expect(() => appendHistoricalPlayers({ ...input, addition: invalid })).toThrow(/canonical bridge/);
   expect(() => appendHistoricalPlayers({ ...input, addition: { ...addition, rows: [] } })).toThrow(/verified rows/);
+});
+
+it("only recovers missing seasons from an unchanged identity, revision and prior rows", () => {
+  const extra = { ...base.rows[0]!, season: 2024 };
+  const replay = { ...base, rows: [...base.rows, extra] };
+  expect(recoveredRateRows(base, replay)).toEqual([extra]);
+  expect(() => recoveredRateRows(base, base)).toThrow(/no new seasons/);
+  expect(() => recoveredRateRows(base, { ...replay, rows: [extra] })).toThrow(/previous season/);
+  expect(() => recoveredRateRows(base, { ...replay, players: [{ ...base.players[0]!, revision: 2 }] })).toThrow(/source evidence/);
+  expect(() => recoveredRateRows(base, { ...replay, players: addition.players })).toThrow(/source evidence/);
 });

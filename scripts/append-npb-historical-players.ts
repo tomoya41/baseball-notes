@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
@@ -35,6 +36,42 @@ export function appendHistoricalPlayers({
   return { inputs, dataset };
 }
 
+// An explicit recovery path, never used by the new-player importer by default.
+// Require the original player entry and every prior season in the replay, unchanged.
+export function recoveredRateRows(base: NpbHistoricalDataset, replay: NpbHistoricalDataset) {
+  const ids = new Set(replay.players.map(p => p.playerId));
+  for (const player of replay.players) {
+    assertHistoricalBridge(player, player);
+    if (!isDeepStrictEqual(base.players.find(p => p.playerId === player.playerId), player)) {
+      throw Error("Historical recovery changed player or source evidence");
+    }
+  }
+  const keyed = new Map(replay.rows.map(row => [JSON.stringify(row), row]));
+  for (const row of base.rows) {
+    if (ids.has(row.playerId) && !keyed.delete(JSON.stringify(row))) {
+      throw Error("Historical recovery changed or dropped a previous season");
+    }
+  }
+  if (!keyed.size) throw Error("Historical recovery has no new seasons");
+  return [...keyed.values()];
+}
+
+function appendReviewedRates(base: NpbHistoricalDataset, baseHash: string, replay: NpbHistoricalDataset, replayHash: string) {
+  if (baseHash !== "c649e8a6bc96ce28277c7f1ff9aac9e61825dba1700ddd8cbbf53a693423d66c" ||
+      replayHash !== "e57059ee70ae70707022f675d6bfeefb885396e580823c30af0c722e393b4094") {
+    throw Error("Expected the independently reviewed v11 and rate replay archives");
+  }
+  const rows = recoveredRateRows(base, replay);
+  if (rows.length !== 6) throw Error("Unexpected rate recovery count");
+  const inputs = { baseRelease: baseHash, baseArchive: base.inputSha256, replayHash, replayArchive: replay.inputSha256 };
+  const dataset = npbHistoricalDatasetSchema.parse({
+    ...base, observedAt: replay.observedAt, inputSha256: sha256(JSON.stringify(inputs)),
+    transformation: base.transformation + "; six previously quarantined rows with reviewed rates derived from counts",
+    rows: [...base.rows, ...rows],
+  });
+  return { inputs, dataset };
+}
+
 async function main() {
   const [basePath, additionPath, output] = process.argv.slice(2);
   if (!basePath || !additionPath || !output || !resolve(output).startsWith(resolve(".data") + sep)) {
@@ -50,7 +87,10 @@ async function main() {
   const base = parse(baseBytes);
   if (base.inputSha256 !== basePin.inputSha256) throw Error("Base Historical input does not match the pin");
   const additionBytes = await readFile(additionPath);
-  const { dataset, inputs } = appendHistoricalPlayers({ base, baseHash, addition: parse(additionBytes), additionHash: sha256(additionBytes) });
+  const addition = parse(additionBytes), additionHash = sha256(additionBytes);
+  const { dataset, inputs } = process.argv.includes("--reviewed-rate-replay")
+    ? appendReviewedRates(base, baseHash, addition, additionHash)
+    : appendHistoricalPlayers({ base, baseHash, addition, additionHash });
   const archive = gzipSync(JSON.stringify(dataset), { level: 9 });
   const report = {
     sha256: sha256(archive), inputSha256: dataset.inputSha256, players: dataset.players.length, rows: dataset.rows.length,

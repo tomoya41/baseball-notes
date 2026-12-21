@@ -667,5 +667,120 @@
         "sha256": "bfbb42447a7c5a147e1d723ee4d844c183245fda104d843e23aee68b59f54830"
       }
     }
+  },
+  {
+    "assetUrl": "https://github.com/tomoya41/baseball-notes/releases/download/npb-history-wikipedia-20261221-v11/npb-historical-wikipedia.json.gz",
+    "sha256": "c649e8a6bc96ce28277c7f1ff9aac9e61825dba1700ddd8cbbf53a693423d66c",
+    "inputSha256": "d2a26bf7bc74fddcd4d6ea0d5a2bde2ed0b475032a9c1558326f3f46d2c644fe",
+    "files": {
+      "2000.json": {
+        "bytes": 5841,
+        "sha256": "23bcea8640a449e5518e8c4832892d2c677b72bb5137541c8118e5d08597b696"
+      },
+      "2001.json": {
+        "bytes": 5838,
+        "sha256": "9c842bf29900d4c5df91c8ca60d4fcd093696462f7dd0fb74d9f43367e986b3e"
+      },
+      "2002.json": {
+        "bytes": 7921,
+        "sha256": "048ec6b472b77d48da96a0db84e60c462e919c6408039cf6e5bc8a9747f9c3e7"
+      },
+      "2003.json": {
+        "bytes": 7848,
+        "sha256": "e95b502a620a72e81d241dc0e053e96e5409375c71c54e8ffa8428085f280c89"
+      },
+      "2004.json": {
+        "bytes": 10604,
+        "sha256": "11fd6ef72783ae669c1c93064312d570f04b9a1b7ef0ad7d35339926ca458e19"
+      },
+      "2005.json": {
+        "bytes": 12710,
+        "sha256": "940528d522b57066ae72f6f83be07f6374cf2ee3cde017b6f124e5e6eb56bd2d"
+      },
+      "2006.json": {
+        "bytes": 14079,
+        "sha256": "c495c060fd720c0ec4fcd6ddd34de63f82db74fb8c89826ddff1a36232db0464"
+      },
+      "2007.json": {
+        "bytes": 15918,
+        "sha256": "9887bea4f207747c82a4e671df9fefae68a894de4b7e4b0acfb046905e172ad6"
+      },
+      "2008.json": {
+        "bytes": 19272,
+        "sha256": "d2e58834bec4f926d2698654935e70b8620e7407fb000ffe43469826cadce3a8"
+      },
+      "2009.json": {
+        "bytes": 21318,
+        "sha256": "c24cd630c3d5e5dc7e2eedd004ed77fa5eed462a62db0f96e130ee03be95018d"
+      },
+      "2010.json": {
+        "bytes": 23057,
+        "sha256": "c685cfba2cfad0ee1992d21f694588e1ab79d29476a94c32882779581c1a176d"
+      },
+      "2011.json": {
+        "bytes": 27725,
+        "sha256": "cc70aa15e6e340b019c85c7ce27312cb305c51597a6a842f2c01cb4c4b3a4c11"
+      },
+      "2012.json": {
+        "bytes": 35029,
+        "sha256": "250cf6a5271b62c5d3a20039a94396c8610a505805f970089f708f119fb42b08"
+      },
+      "2013.json": {
+        "bytes": 42916,
+        "sha256": "7cf980e30340b15eaacff44f7ebe043e3fc6a93384de420e730d2e860e43ff20"
+      },
+      "2014.json": {
+        "bytes": 50100,
+        "sha256": "291c415d8fcbcbb1ec3a4efa6af599ebbd44eb2cea94ff17d3187e52e9637a7f"
+      },
+      "2015.json": {
+        "bytes": 62525,
+        "sha256": "48f6364c37afc07084231a838a8ba7e7d52df0aabf1a09a07bd1342c0ad71ec4"
+      },
+      "2016.json": {
+        "bytes": 77031,
+        "sha256": "d6dc78f9f821c08f0e90030113a7c6b98f76ee64754de9ce3a3d552907931816"
+      },
+      "2017.json": {
+        "bytes": 98576,
+        "sha256": "d23ec239013c205bb30986596b692c65b8a6546b8004e5a1ec074fb2e674a5f9"
+      },
+      "2018.json": {
+        "bytes": 120167,
+        "sha256": "cd7e7c3641199b40fdb704f85d431ed16b3fc1e3cdda43d5a72f974a5843a64f"
+      },
+      "2019.json": {
+        "bytes": 146175,
+        "sha256": "8db1d9acaa0ac25a6d65e4674cdde6bfb62e7d870b322569e4216ec19be161f6"
+      },
+      "2020.json": {
+        "bytes": 167917,
+        "sha256": "b7065e3b9feb2de1c9cbd701a5aa70a7de4ab489605230866127e8edfcad4bad"
+      },
+      "2021.json": {
+        "bytes": 198271,
+        "sha256": "13c466aeea8280b68ed6c54e428b53194ca06e2da3640733ba49f3742f5b33c8"
+      },
+      "2022.json": {
+        "bytes": 238698,
+        "sha256": "64145ca02f358808ce6289d0638ca8e45dc326ea23502428326c4e45207b7eec"
+      },
+      "2023.json": {
+        "bytes": 257266,
+        "sha256": "aacdf17dd7de6f05db7290da847dd893e02244f553ba0da37af7dcfe7d83e0d9"
+      },
+      "2024.json": {
+        "bytes": 300987,
+        "sha256": "4c11533332de74b47a3069ec6631d9da53b2366a4bb408ed7d4703ec4b5b7e80"
+      },
+      "2025.json": {
+        "bytes": 357862,
+        "sha256": "6d72a7cdaef3838207d1cf7d1472459699fbd165f15d82e043dda442332f7c4e"
+      },
+      "manifest.json": {
+        "bytes": 74495,
+        "sha256": "26a18c4580e389b03be8b3537850c08cf3a4b3f21dae313c64d317655cc9bac7"
+      }
+    }
   }
 ]
