@@ -141,7 +141,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
   appearances.push(...lineupAppearances.filter(row => !present.has(`${row.gameId}|${row.playerId}`)));
   const appearanceSource = czech2024 ? czech2024AppearanceSource : premier122024 ? premier122024AppearanceSource : wbc2023 ? wbc2023AppearanceSource : wbc2026 ? { sourceRevisionId: wbc2026LineupRevision, sourceRecordId: "試合結果/先発・バッテリー" }
     : apbc2023 ? { sourceRevisionId: apbc2023SelectionRevision, sourceRecordId: "試合結果/打順・バッテリー" } : highlightSource;
-  const editionRevision = czech2024 ? 3 : premier122024 || wbc2023 ? 5 : apbc ? 6 : wbc2026 ? 7 : historicalIdentity ? 3 : stats ? 2 : 1;
+  const editionRevision = czech2024 ? 3 : premier122024 || wbc2023 ? 6 : apbc ? 6 : wbc2026 ? 8 : apbc2023 ? 4 : historicalIdentity ? 3 : stats ? 2 : 1;
   return internationalTournamentEvidenceSchema.parse({ tournamentId,
     editionRevision: editionRevision + Number(Boolean(honors)), sources, games, playerStats,
     gameHighlights, gamePitching: apbc ? apbc2026GamePitching : apbc2023 ? apbc2023GamePitching : [],
@@ -238,6 +238,17 @@ export function japanPlayerTournamentRecords(canonicalPlayerId: string) {
     const mvp = edition.tournamentMvp?.playerId === identity.playerId && edition.tournamentMvp.teamId === japan;
     const awards = edition.allTournamentTeam.filter(row => row.playerId === identity.playerId && row.teamId === japan);
     if (!selected && !confirmedGames && !stats.length && !mvp && !awards.length) return [];
-    return [{ tournamentId: edition.tournamentId, selected, confirmedGames, stats, mvp, awards }];
+    const highlights = edition.gameHighlights.flatMap(row => {
+      if (row.teamId !== japan) return [];
+      const game = edition.games.find(item => item.id === row.gameId);
+      if (!game?.localDate) return [];
+      const decision = row.winningPitcherId === identity.playerId ? "win" :
+        row.losingPitcherId === identity.playerId ? "loss" : row.savePitcherId === identity.playerId ? "save" : undefined;
+      const homeRuns = row.homeRuns.find(hit => hit.playerId === identity.playerId)?.count;
+      if (!decision && !homeRuns) return [];
+      const opponentId = game.homeTeamId === japan ? game.awayTeamId : game.homeTeamId;
+      return [{ gameId: game.id, date: game.localDate, opponent: opponentId && internationalTeamNames.get(opponentId), decision, homeRuns }];
+    });
+    return [{ tournamentId: edition.tournamentId, selected, confirmedGames, stats, mvp, awards, highlights }];
   });
 }

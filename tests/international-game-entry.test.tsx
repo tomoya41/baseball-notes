@@ -240,6 +240,8 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.textContent).toContain("アメリカ 2 − 3 日本");
     expect(entry.textContent).not.toContain("宗山塁");
     expect(entry.textContent).toContain("勝利投手 今永昇太");
+    expect(entry.textContent).toContain("セーブ 宮城大弥");
+    expect(entry.querySelector("ol.row-list > li:last-child")?.textContent).toContain("セーブ 大谷翔平");
     expect(entry.textContent).toContain("日本の本塁打 村上宗隆 1本、岡本和真 1本");
     expect(entry.textContent).toContain("代表に選ばれた選手 · 30人");
     expect(entry.textContent).not.toContain("登板・投球回");

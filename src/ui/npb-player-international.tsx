@@ -19,11 +19,17 @@ export function NpbPlayerInternational({ playerId }: { playerId: string }) {
   return <details className="advanced-disclosure player-international">
     <summary>侍ジャパン · {editions.length}大会</summary>
     <ul className="row-list">
-      {editions.map(({ tournament, selected, confirmedGames, stats, mvp, awards }) => {
+      {editions.map(({ tournament, selected, confirmedGames, stats, mvp, awards, highlights }) => {
         const path = (detail?: InternationalDetail) => tournamentPath(tournament.id, detail);
         const name = tournament.kind === "apbc" ? `APBC ${tournament.year}` : tournament.name;
         return <li className="player-international-edition" key={tournament.id}>
           <h3>{name}</h3>
+          {highlights.map(({ gameId, date, opponent, decision, homeRuns }) =>
+            <div className="player-international-game" key={gameId}>
+              <span><time dateTime={date}>{date.slice(5).replace("-", "/")}</time>{opponent && ` 対${opponent}`}</span>
+              <strong>{[decision === "win" ? "勝利投手" : decision === "loss" ? "敗戦投手" : decision === "save" ? "セーブ" : null,
+                homeRuns && `${homeRuns}本塁打`].filter(Boolean).join(" · ")}</strong>
+            </div>)}
           <div className="player-international-actions">
             {(mvp || awards.length > 0) && <Link to={path(awards.length ? "awards" : undefined)}>
               {mvp && "大会MVP"}{mvp && awards.length > 0 && " · "}{awards.length > 0 &&

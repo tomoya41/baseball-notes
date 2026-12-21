@@ -43,7 +43,7 @@ export const apbc2023Selections = selected.map(([pageId, name, position]) => ({
 const games = [
   { date: "2023-11-16", sides: "jpn-tpe", record: "GAME2", winningPitcher: 4283150,
     hitters: [4037204], fieldPlayers: [4044268, 3858983, 4037204, 4240485, 4237419, 3886554, 3586306, 4741578, 3886550] },
-  { date: "2023-11-17", sides: "kor-jpn", record: "GAME4", winningPitcher: 4463322,
+  { date: "2023-11-17", sides: "kor-jpn", record: "GAME4", winningPitcher: 4463322, savePitcher: 2868818,
     hitters: [3886554], fieldPlayers: [4044268, 3858983, 4037204, 4240485, 4237419, 3886554, 3586306, 4741578, 3886550] },
   { date: "2023-11-18", sides: "jpn-aus", record: "GAME5", winningPitcher: 4236478,
     hitters: [], fieldPlayers: [3858954, 3870792, 3858983, 3886554, 4237419, 4257495, 4524575, 3886550, 4741578, 4490453] },
@@ -58,12 +58,16 @@ export const apbc2023AdditionalAppearances = games.flatMap(({ date, sides, field
     source: { sourceRevisionId: apbc2023SelectionRevision, sourceRecordId: date + "/打順・捕手" },
   })));
 
-export const apbc2023Highlights = games.map(({ date, sides, record, winningPitcher, hitters }) => ({
-  gameId: gameKey(date, sides), teamId, winningPitcherId: player(winningPitcher),
-  ...(hitters.length === 0 ? { noHomeRuns: true as const } : {}),
-  homeRuns: hitters.map(pageId => ({ playerId: player(pageId), count: 1 })),
-  source: { sourceRevisionId: String(apbc2023Revision), sourceRecordId: record + "/本塁打・勝利投手" },
-}));
+export const apbc2023Highlights = games.map(game => {
+  const { date, sides, record, winningPitcher, hitters } = game;
+  return {
+    gameId: gameKey(date, sides), teamId, winningPitcherId: player(winningPitcher),
+    ...("savePitcher" in game ? { savePitcherId: player(game.savePitcher) } : {}),
+    ...(hitters.length === 0 ? { noHomeRuns: true as const } : {}),
+    homeRuns: hitters.map(pageId => ({ playerId: player(pageId), count: 1 })),
+    source: { sourceRevisionId: String(apbc2023Revision), sourceRecordId: record + "/本塁打・勝利投手" + ("savePitcher" in game ? "・セーブ" : "") },
+  };
+});
 
 export const apbc2023Mvp = { teamId, playerId: player(4741578),
   source: { sourceRevisionId: String(apbc2023Revision), sourceRecordId: "表彰選手/最優秀選手" } };
