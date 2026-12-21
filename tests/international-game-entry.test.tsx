@@ -16,6 +16,8 @@ it.each([
   ["apbc:2023", "section=appearances", "appearances"],
   ["apbc:2023", "section=selections", "selections"],
   ["wbc:2023", "statRole=batting", "batting"],
+  ["wbc:2023", "section=selections", "selections"],
+  ["premier12:2024", "section=selections", "selections"],
   ["wbc:2023", "section=appearances", "appearances"],
   ["premier12:2024", "statRole=pitching", "pitching"],
   ["premier12:2024", "section=appearances", "appearances"],
@@ -237,7 +239,9 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.querySelectorAll("ol.row-list > li")).toHaveLength(7);
     expect(entry.textContent).toContain("アメリカ 2 − 3 日本");
     expect(entry.textContent).not.toContain("宗山塁");
-    expect(entry.textContent).not.toContain("勝利投手");
+    expect(entry.textContent).toContain("勝利投手 今永昇太");
+    expect(entry.textContent).toContain("日本の本塁打 村上宗隆 1本、岡本和真 1本");
+    expect(entry.textContent).toContain("代表に選ばれた選手 · 30人");
     expect(entry.textContent).not.toContain("登板・投球回");
     const formerWbcLinks = [...entry.querySelectorAll('a[href*="/NPB/players/"]')];
     expect(formerWbcLinks).toHaveLength(34);
@@ -348,6 +352,9 @@ it("opens real official tournament links alongside the domestic Games route with
     await openTournament("international:tournament:premier12:2024");
     expect(entry.querySelectorAll("ol.row-list > li")).toHaveLength(9);
     expect(entry.textContent).toContain("チャイニーズ・タイペイ 4 − 0 日本");
+    expect(entry.textContent).toContain("代表に選ばれた選手 · 28人");
+    expect(entry.textContent).toContain("日本の本塁打 小園海斗 2本");
+    expect(entry.textContent).toContain("日本の本塁打 0本敗戦投手 戸郷翔征");
     expect(entry.textContent).toContain("打撃成績 · 15人");
     expect(entry.textContent).toContain("投球成績 · 13人");
     expect(entry.textContent).toContain("打率 .357 · 28打数10安打");

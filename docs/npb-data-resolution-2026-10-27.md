@@ -59,3 +59,9 @@ npx tsx scripts/append-npb-historical-players.ts .data/v9-before.gz .data/ohno-r
 ```
 
 v10は602人・3,526行で、一部収録。Directoryとは581人が接続。記事アーカイブSHA-256は `8a0366f56823f24532ad9b0243463029a223b05626195e3fa81cd138be10d482`、追加gzipは `f453e464874f63948ed1033722de47d93c4ac60e256454a7be71ae7317703b87`、配信用gzipは `a6b9f867f32b71757413d4d9ad1453006437884b8f698b174c4dcbae8d7bc0ff`。
+
+## 2026-12-21 JST — 泰勝利の2025年投球成績
+
+[日本語版Wikipediaの固定版](https://ja.wikipedia.org/w/index.php?oldid=112015301)（CC BY-SA 4.0）の「詳細情報」直下にある楽天の投手成績を、[NPBの本人ページ](https://npb.jp/bis/players/61065155.html)と[球団の公式記録](https://npb.jp/bis/2025/stats/idp1_e.html)で照合した。本人ID・出典版・表の先頭行のハッシュが一致する場合だけ既存の検証に通す。6登板、19アウト、14奪三振、自責点0。7安打と3四球からWHIPは1.58。2026年や通算欄は含めない。
+
+検証用DBで2回の投入と読戻しを確認。v11は603人・3,527行の一部収録で、旧3,526行と既存の本人IDに変更なし。v10の公開URL27件はHTTP本文と照合して保持。追加分の入力SHA-256は `95ef728b8f289b3fb9997a0999d6ebff6864cbc353c67028cdf1d0f98130e944`、追加gzipは `65c8a2236eb4ab6812dfc48a6e25e5703c4b4b7b02000664a32487db332fae3a`。v10とこの追加分を既存の append-npb-historical-players.ts で結合した。

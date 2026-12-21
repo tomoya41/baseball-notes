@@ -12,6 +12,35 @@ const page=(content:string)=>({title:"架空テスト選手",pageprops:{wikibase
 const table=(body:string,role="batting",league="日本野球機構")=>`=== 年度別${role==="batting"?"打撃":"投手"}成績 ===\n{| {{${role==="batting"?"年度別打撃成績":"投手成績"}|リーグ=${league}}}\n|-\n${body}\n|}`;
 const counts=(m:Record<string,number|null>,keys:readonly string[])=>keys.map(k=>m[k]??"--").join("||");
 describe("NPB historical aggregate source adapter",()=>{
+  it("limits the heading-free pitching table to Tai’s verified 2025 row", () => {
+    // Japanese Wikipedia contributors, CC BY-SA 4.0, https://ja.wikipedia.org/w/index.php?oldid=112015301
+    const content = `== 詳細情報 ==
+{|{{投手成績|リーグ=日本野球機構}}
+|-
+|style="text-align:center;"|{{By2|2025}}
+|rowspan="1" style="text-align:center;"|[[東北楽天ゴールデンイーグルス|楽天]]
+|6||0||0||0||0||1||0||0||0||1.000||29||6.1||7||0||3||0||1||14||0||0||1||0||0.00||1.58
+|-
+!colspan="2"|通算：1年
+|999
+|}
+{{NPB|61065155}}`;
+    const id = { playerId: "25613367-b535-4f54-adf1-da48f533b08a", npbId: "61065155", wikidataId: "Q110403644" };
+    const read = (text = content, revid = 112015301, identity = id) => {
+      const data = page(text);
+      data.title = "泰勝利";
+      data.pageprops.wikibase_item = id.wikidataId;
+      data.revisions[0]!.revid = revid;
+      return parseWikipediaHistorical(data, identity, [2025]).rows;
+    };
+    expect(read()).toMatchObject([{ playerId: id.playerId, season: 2025, role: "pitching", teamId: "npb:team:eagles",
+      metrics: { G: 6, W: 1, BF: 29, outsRecorded: 19, SO: 14, ER: 0, ERA: 0, WHIP: 1.58 } }]);
+    expect(read(content.replace("6.1", "6.2"))).toEqual([]);
+    expect(read(content.replace("詳細情報", "二軍成績"))).toEqual([]);
+    expect(read(content.replace("61065155", "61065156"))).toEqual([]);
+    expect(read(content, 112015302)).toEqual([]);
+    expect(read(content, 112015301, { ...id, playerId })).toEqual([]);
+  });
   it("excludes whole commented tables and rows before applying visible rowspans",()=>{
     const line=counts(metrics,historicalBattingKeys);
     const hiddenTable=`<!--${table(`|2024\n|阪神\n|${line}`)}-->`;

@@ -253,8 +253,8 @@ it("admits separate WBC batting and pitching totals, with exact counts and missi
   expect(pitching.reduce((total, row) => total + row.outs, 0)).toBe(189);
   expect(pitching.find(row => row.name === "髙橋宏斗")?.strikeouts).toBeNull();
   expect(pitching.find(row => row.name === "大谷翔平")?.playerId).toBe(batting.find(row => row.name === "大谷翔平")?.playerId);
-  expect(wbc.participation).toHaveLength(100);
-  expect(wbc.participation.every(row => row.kind === "appeared" && row.source.sourceRevisionId === "109739294")).toBe(true);
+  expect(wbc.participation.filter(row => row.kind === "appeared")).toHaveLength(100);
+  expect(wbc.participation.every(row => row.source.sourceRevisionId === "109739294")).toBe(true);
   expect(wbc.games.map(game => wbc.participation.filter(row => row.kind === "appeared" && row.gameId === game.id).length))
     .toEqual([13, 15, 13, 15, 14, 15, 15]);
   expect(wbc.identities).toHaveLength(18);
@@ -306,7 +306,7 @@ it("groups Japan records by the same canonical player and keeps awards, appearan
   });
   const shimizu = japanPlayerTournamentRecords("64c9071f-f9df-4227-afb5-faee4fc73d0d");
   expect(shimizu.find(row => row.tournamentId === "international:tournament:premier12:2024")).toMatchObject({
-    selected: false, confirmedGames: 4, stats: [{ role: "pitching" }], mvp: false, awards: [],
+    selected: true, confirmedGames: 4, stats: [{ role: "pitching" }], mvp: false, awards: [],
   });
   expect(japanPlayerTournamentRecords("international:player:jawiki:5145471")).toEqual([]);
 });
@@ -428,7 +428,7 @@ it("admits Premier12 Japan totals with the final included and preserves the evid
   const batting = premier.playerStats.filter(row => row.role === "batting");
   const pitching = premier.playerStats.filter(row => row.role === "pitching");
   expect(premier.games).toHaveLength(9);
-  expect(premier.editionRevision).toBe(5);
+  expect(premier.editionRevision).toBe(6);
   expect(batting).toHaveLength(15);
   expect(pitching).toHaveLength(13);
   expect(batting.reduce((sum, row) => sum + row.atBats, 0)).toBe(302);
@@ -444,14 +444,14 @@ it("admits Premier12 Japan totals with the final included and preserves the evid
   expect(premier.playerStats.every(row => row.source.sourceRevisionId === "111780580")).toBe(true);
   expect(premier.coverage.playerStats).toMatchObject({ status: "partial", scope: { kind: "team", teamId: "international:team:jpn" } });
   expect(premier.coverage.appearances.status).toBe("partial");
-  expect(premier.participation).toHaveLength(124);
-  expect(premier.participation.every(row => row.kind === "appeared" && row.source.sourceRevisionId === "111780580")).toBe(true);
+  expect(premier.participation.filter(row => row.kind === "appeared")).toHaveLength(124);
+  expect(premier.participation.every(row => row.source.sourceRevisionId === "111780580")).toBe(true);
   expect(premier.games.map(game => premier.participation.filter(row => row.kind === "appeared" && row.gameId === game.id).length))
     .toEqual([14, 13, 13, 14, 15, 14, 15, 13, 13]);
-  expect(premier.coverage.selections.status).toBe("uncollected");
+  expect(premier.coverage.selections.status).toBe("partial");
   expect(premier.coverage.registrations.status).toBe("uncollected");
   for (const stat of premier.playerStats) {
-    const recorded = premier.participation.filter(row => row.playerId === stat.playerId).length;
+    const recorded = premier.participation.filter(row => row.kind === "appeared" && row.playerId === stat.playerId).length;
     expect(recorded).toBeGreaterThan(0);
     expect(recorded).toBeLessThanOrEqual(stat.gamesPlayed);
     if (stat.role === "pitching") expect(recorded).toBe(stat.gamesPlayed);
@@ -462,12 +462,47 @@ it("admits Premier12 Japan totals with the final included and preserves the evid
   expect(premier.playerStats.some(row => row.playerId === "international:player:jawiki:3750787")).toBe(false);
 });
 
+it.each([
+  ["wbc:2023", 30, [1, 1, 1, 1, 2, 1, 2]],
+  ["premier12:2024", 28, [0, 1, 1, 0, 0, 2, 2, 1, 0]],
+] as const)("checks %s decisions, confirmed zeros and every batter against separate records", (key, count, totals) => {
+  const id = "international:tournament:" + key;
+  const edition = japanResultsByTournament.get(id)!;
+  const roster = japanSelectionsByTournament.get(id)!.players;
+  expect(new Set(roster.map(row => row.id)).size).toBe(count);
+  expect(roster.every(row => !!row.name)).toBe(true);
+  expect(edition.participation.filter(row => row.kind === "selected")).toHaveLength(count);
+  expect(edition.coverage.selections.status).toBe("partial");
+  expect(edition.coverage.registrations.status).toBe("uncollected");
+  expect(edition.coverage.gameHighlights.status).toBe("partial");
+  expect(edition.gameHighlights.map(row => row.gameId)).toEqual(edition.games.map(game => game.id));
+  const appearances = edition.participation.filter(row => row.kind === "appeared");
+  expect(internationalTournamentEvidenceSchema.safeParse({ ...edition, participation: appearances }).success).toBe(false);
+  const homeRuns = new Map<string, number>();
+  for (const [i, game] of edition.gameHighlights.entries()) {
+    expect(game.homeRuns.reduce((n, hit) => n + hit.count, 0)).toBe(totals[i]);
+    expect(!!game.noHomeRuns).toBe(totals[i] === 0);
+    const pitcher = game.winningPitcherId ?? game.losingPitcherId;
+    expect(edition.playerStats.some(row => row.role === "pitching" && row.playerId === pitcher)).toBe(true);
+    for (const hit of game.homeRuns) {
+      expect(edition.playerStats.some(row => row.role === "batting" && row.playerId === hit.playerId)).toBe(true);
+      homeRuns.set(hit.playerId, (homeRuns.get(hit.playerId) ?? 0) + hit.count);
+    }
+  }
+  for (const row of edition.playerStats) if (row.role === "batting") expect(homeRuns.get(row.playerId) ?? 0).toBe(row.homeRuns);
+  if (key === "wbc:2023") {
+    const replacement = roster.find(row => row.name === "山﨑颯一郎")!;
+    expect(replacement.date).toBe("2023-03-14");
+    expect(appearances.some(row => row.playerId === replacement.id)).toBe(false);
+  }
+});
+
 it("keeps WBC 2023 appearance dates, tournament totals and domestic identities independent", () => {
   const id = "international:tournament:wbc:2023";
   const edition = japanResultsByTournament.get(id)!;
   const byPlayer = new Map<string, Set<string>>();
   for (const record of edition.participation) {
-    expect(record.kind).toBe("appeared");
+    if (record.kind !== "appeared") continue;
     const games = byPlayer.get(record.playerId) ?? new Set<string>();
     expect(games.has(record.date!)).toBe(false);
     games.add(record.date!);
