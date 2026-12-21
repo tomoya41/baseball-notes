@@ -103,6 +103,7 @@ const tournamentPlayerStat = z.discriminatedUnion("role", [
 ]);
 const gameHighlights = z.strictObject({
   gameId, teamId, source: sourceReference, winningPitcherId: playerId.optional(), losingPitcherId: playerId.optional(),
+  savePitcherId: playerId.optional(),
   homeRuns: z.array(z.strictObject({ playerId, count: z.number().int().positive() })),
   noHomeRuns: z.literal(true).optional(),
 });
@@ -241,6 +242,17 @@ export const internationalTournamentEvidenceSchema = z.strictObject({
       : game.awayTeamId === row.teamId ? [game.result.awayRuns, game.result.homeRuns] as const : null);
     const decision = sides && (sides[0] > sides[1] && !row.losingPitcherId ? row.winningPitcherId :
       sides[0] < sides[1] && !row.winningPitcherId ? row.losingPitcherId : undefined);
+    // Saves must be attested separately from the score and the closing pitcher's place in the order.
+    const save = row.savePitcherId;
+    const pitching = edition.gamePitching.find(line => line.gameId === row.gameId && line.teamId === row.teamId);
+    if (save && (!row.winningPitcherId || save === row.winningPitcherId ||
+      !affiliatedPlayers.has(`${row.teamId}|${save}`) ||
+      !participationIds.has(`appeared|${row.gameId}|${row.teamId}|${save}`) ||
+      (pitching && pitching.pitchers.at(-1)?.playerId !== save) ||
+      (statKeys.has(`${row.teamId}|${save}|batting`) && !statKeys.has(`${row.teamId}|${save}|pitching`)))) {
+      context.addIssue({ code: "custom", path: ["gameHighlights", index, "savePitcherId"],
+        message: "A save requires a distinct pitcher appearing in this win and consistent pitching evidence" });
+    }
     const hitters = new Set(row.homeRuns.map(record => record.playerId));
     if (!sides || !decision || highlightedGames.has(row.gameId) || (row.homeRuns.length === 0) !== (row.noHomeRuns === true) ||
       highlightsCoverage.status !== "partial" || !inScope(highlightsCoverage.scope, row.teamId) ||

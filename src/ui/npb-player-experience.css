@@ -201,6 +201,17 @@
   overflow-wrap: anywhere;
 }
 
+.player-international-game {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .125rem .5rem;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  margin-top: .375rem;
+  overflow-wrap: anywhere;
+}
+
 .player-international-actions {
   display: flex;
   flex-wrap: wrap;

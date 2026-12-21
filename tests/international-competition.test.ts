@@ -16,6 +16,43 @@ const japanGameAppearances = (id: string) => japanPlayerTournamentRecords(id)
   .filter(row => row.confirmedGames > 0).map(({ tournamentId, confirmedGames }) => ({ tournamentId, confirmedGames }));
 const japanPlayerTournamentStats = (id: string) => japanPlayerTournamentRecords(id).flatMap(row => row.stats);
 
+it("keeps verified saves separate from wins, unrecorded saves and domestic statistics", () => {
+  const saves = [...japanResultsByTournament.values()].flatMap(edition =>
+    edition.gameHighlights.flatMap(row => row.savePitcherId ? [
+      [edition.games.find(game => game.id === row.gameId)?.localDate, row.savePitcherId],
+    ] : []));
+  expect(saves.sort()).toEqual([
+    ["2023-03-11", "international:player:jawiki:4029818"],
+    ["2023-03-21", "international:player:jawiki:5145471"],
+    ["2023-11-17", "international:player:jawiki:2868818"],
+    ["2024-11-16", "international:player:jawiki:4475539"],
+    ["2024-11-17", "international:player:jawiki:3514754"],
+    ["2026-03-07", "international:player:jawiki:4475539"],
+    ["2026-03-08", "international:player:jawiki:4475539"],
+  ]);
+  const taisei = japanPlayerTournamentRecords("e54a630b-8f90-4856-80e2-1637acf225c2");
+  expect(taisei.flatMap(row => row.highlights).filter(row => row.decision === "save")
+    .map(row => [row.date, row.opponent]).sort()).toEqual([
+    ["2024-11-16", "チャイニーズ・タイペイ"], ["2026-03-07", "韓国"], ["2026-03-08", "オーストラリア"],
+  ]);
+  expect(taisei.flatMap(row => row.highlights).some(row => row.date === "2023-03-20" && row.decision === "win")).toBe(true);
+});
+
+it("rejects saves credited to a winner, losing team, absent player, or known non-closer", () => {
+  const apbc = japanResultsByTournament.get("international:tournament:apbc:2023")!;
+  const win = apbc.gameHighlights[1]!;
+  for (const savePitcherId of [win.winningPitcherId, "international:player:jawiki:4236478",
+    "international:player:jawiki:4050017", "international:player:unknown"]) {
+    expect(internationalTournamentEvidenceSchema.safeParse({ ...apbc, gameHighlights: [{ ...win, savePitcherId }] }).success).toBe(false);
+  }
+  const wbc = japanResultsByTournament.get("international:tournament:wbc:2026")!;
+  const loss = wbc.gameHighlights.at(-1)!;
+  expect(internationalTournamentEvidenceSchema.safeParse({ ...wbc,
+    gameHighlights: [{ ...loss, savePitcherId: "international:player:jawiki:4475539" }] }).success).toBe(false);
+  expect(internationalTournamentEvidenceSchema.safeParse({ ...wbc, participation: wbc.participation.filter(p =>
+    !(p.kind === "appeared" && p.gameId === wbc.gameHighlights[1]!.gameId && p.playerId === wbc.gameHighlights[1]!.savePitcherId)) }).success).toBe(false);
+});
+
 const tournamentId = "international:tournament:apbc:2026";
 const teamId = "international:team:jpn";
 const opponentId = "international:team:test";
@@ -205,7 +242,7 @@ it("preserves the four APBC 2023 final results and admits independently reconcil
   expect(apbc.sources).toContainEqual(expect.objectContaining({
     sourceId: "jawiki", url: "https://ja.wikipedia.org/w/index.php?oldid=111760584",
   }));
-  expect(apbc.editionRevision).toBe(4);
+  expect(apbc.editionRevision).toBe(5);
   expect(apbc.coverage).toMatchObject({
     results: { status: "partial", scope: { kind: "team", teamId: "international:team:jpn" } },
     schedule: { status: "uncollected" }, appearances: { status: "partial" }, playerStats: { status: "uncollected" },
@@ -321,7 +358,7 @@ it("keeps the WBC selection snapshot separate from game appearances and registra
   expect(roster.players).toContainEqual(expect.objectContaining({ name: "大谷翔平", position: "指名打者" }));
   expect(roster.players.map(player => player.name)).not.toContain("松井裕樹");
   expect(wbc.games).toHaveLength(5);
-  expect(wbc.editionRevision).toBe(8);
+  expect(wbc.editionRevision).toBe(9);
   expect(wbc.participation.filter(player => player.kind === "selected")).toHaveLength(30);
   expect(wbc.participation.filter(player => player.kind === "registered")).toEqual([]);
   expect(wbc.coverage.registrations.status).toBe("uncollected");
@@ -428,7 +465,7 @@ it("admits Premier12 Japan totals with the final included and preserves the evid
   const batting = premier.playerStats.filter(row => row.role === "batting");
   const pitching = premier.playerStats.filter(row => row.role === "pitching");
   expect(premier.games).toHaveLength(9);
-  expect(premier.editionRevision).toBe(6);
+  expect(premier.editionRevision).toBe(7);
   expect(batting).toHaveLength(15);
   expect(pitching).toHaveLength(13);
   expect(batting.reduce((sum, row) => sum + row.atBats, 0)).toBe(302);

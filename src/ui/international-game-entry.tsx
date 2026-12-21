@@ -121,6 +121,7 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
                 <small>日本の本塁打 {detail.noHomeRuns ? "0本" : detail.homeRuns.map(({ playerId, count }, index) =>
                   <span key={playerId}>{index > 0 && "、"}{playerNames.get(playerId)} <span className="international-count">{count}本</span></span>)}</small>
                 {detail.winningPitcherId && <small>勝利投手 {playerNames.get(detail.winningPitcherId)}</small>}
+                {detail.savePitcherId && <small>セーブ {playerNames.get(detail.savePitcherId)}</small>}
                 {detail.losingPitcherId && <small>敗戦投手 {playerNames.get(detail.losingPitcherId)}</small>}
               </>}
             </span>

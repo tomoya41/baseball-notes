@@ -20,32 +20,33 @@ export const wbc2023Selections = roster.flatMap(([position, ids]) => ids.map(id 
   date: id === 3609119 ? "2023-03-14" : id === 2231674 ? "2023-03-01" : firstAnnouncement.has(id) ? "2023-01-06" : "2023-01-26",
 })));
 
-type Line = readonly [date: string, sides: string, decision: "W" | "L", pitcher: number, hitters: readonly [number, number][]];
+type Line = readonly [date: string, sides: string, decision: "W" | "L", pitcher: number, hitters: readonly [number, number][], save?: number];
 function highlights(edition: string, sourceRevisionId: string, lines: Line[]) {
-  return lines.map(([date, sides, result, pitcher, hitters]) => ({
+  return lines.map(([date, sides, result, pitcher, hitters, save]) => ({
     gameId: `international:game:${edition}:${date}:${sides}`, teamId: "international:team:jpn",
     ...(result === "W" ? { winningPitcherId: player(pitcher) } : { losingPitcherId: player(pitcher) }),
+    ...(save ? { savePitcherId: player(save) } : {}),
     homeRuns: hitters.map(([id, count]) => ({ playerId: player(id), count })),
     // Empty lists here are verified zeros, checked against the tournament totals.
     ...(!hitters.length ? { noHomeRuns: true as const } : {}),
-    source: { sourceRevisionId, sourceRecordId: `試合結果/${date}/勝敗投手・本塁打` },
+    source: { sourceRevisionId, sourceRecordId: `試合結果/${date}/勝敗投手・本塁打${save ? "・セーブ" : ""}` },
   }));
 }
 
 export const wbc2023Highlights = highlights("wbc:2023", wbc2023JapanStatsRevision, [
   ["2023-03-09", "chn-jpn", "W", 5145471, [[4240485, 1]]],
   ["2023-03-10", "kor-jpn", "W", 1276336, [[2459898, 1]]],
-  ["2023-03-11", "cze-jpn", "W", 4012623, [[4240485, 1]]],
+  ["2023-03-11", "cze-jpn", "W", 4012623, [[4240485, 1]], 4029818],
   ["2023-03-12", "jpn-aus", "W", 3610515, [[5145471, 1]]],
   ["2023-03-16", "ita-jpn", "W", 5145471, [[3118995, 1], [3325410, 1]]],
   ["2023-03-20", "mex-jpn", "W", 4475539, [[3325410, 1]]],
-  ["2023-03-21", "usa-jpn", "W", 3322875, [[3787489, 1], [3118995, 1]]],
+  ["2023-03-21", "usa-jpn", "W", 3322875, [[3787489, 1], [3118995, 1]], 5145471],
 ]);
 export const premier122024Highlights = highlights("premier12:2024", premier122024JapanStatsRevision, [
   ["2024-11-13", "aus-jpn", "W", 4074931, []],
   ["2024-11-15", "kor-jpn", "W", 4463322, [[4037204, 1]]],
-  ["2024-11-16", "jpn-tpe", "W", 3528446, [[3520387, 1]]],
-  ["2024-11-17", "cub-jpn", "W", 3750723, []],
+  ["2024-11-16", "jpn-tpe", "W", 3528446, [[3520387, 1]], 4475539],
+  ["2024-11-17", "cub-jpn", "W", 3750723, [], 3514754],
   ["2024-11-18", "jpn-dom", "W", 4074931, []],
   ["2024-11-21", "usa-jpn", "W", 4463322, [[3858983, 2]]],
   ["2024-11-22", "ven-jpn", "W", 4074931, [[3586306, 1], [4240485, 1]]],
