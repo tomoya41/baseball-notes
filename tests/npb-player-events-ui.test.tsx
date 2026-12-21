@@ -291,3 +291,24 @@ it("displays the FA agreement by either club with the verified notice and keeps 
     expect(view.host.querySelector('.event-official-link')?.getAttribute('href')).toBe("https://npb.jp/announcement/2026/fa_signed.html");
   } finally { await view.close(); }
 });
+
+it("credits the actual player revision in My when the annual timeline predates the FA announcement", async () => {
+  const list = buildPlayerEventList(eventFixture());
+  const event = list.events.find(e => e.kind === "fa_agreement" && e.recordedDate === "2026-12-08")!;
+  vi.mocked(readNpbPlayerEventList).mockResolvedValue(list);
+  const host = document.createElement("div"), root = createRoot(host);
+  try {
+    await act(async () => root.render(<MemoryRouter><NpbFollowedEventRecords favorites={[
+      { league: "NPB", kind: "player", entityId: event.playerId, addedAt: list.observedAt },
+    ]} /></MemoryRouter>));
+    const panel = host.querySelector("details")!;
+    await act(async () => { panel.open = true; panel.dispatchEvent(new Event("toggle")); });
+    expect(panel.querySelector("time")?.dateTime).toBe("2026-12-08");
+    const note = panel.querySelector<HTMLDetailsElement>("details.source-note")!;
+    expect(note.open).toBe(false);
+    expect(note.textContent).toContain("森下暢仁の記事");
+    expect(note.textContent).toContain("2026/12/21取得");
+    expect(note.querySelector('a[href*="oldid=112191980"]')).not.toBeNull();
+    expect(note.textContent).not.toContain("Wikipedia年表");
+  } finally { await act(async () => root.unmount()); }
+});

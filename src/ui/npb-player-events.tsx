@@ -79,16 +79,27 @@ export function NpbFollowedEventRecordsBody({ favorites }: { favorites: readonly
   if (!dataset) return <LoadingSkeleton />;
   const records = dataset.events.filter(e => isFollowedNpbEvent(e, favorites))
     .sort((a, b) => b.recordedDate.localeCompare(a.recordedDate) || a.id.localeCompare(b.id));
+  const visible = records.slice(0, 3);
+  const sources = new Map(visible.map(e => {
+    const source = e.profileSource;
+    const url = source?.url ?? dataset.source.url;
+    const label = source ? dataset.players.find(p => p.playerId === e.playerId)!.name + "の記事" : "Wikipedia年表";
+    return [url, { label, observedAt: source?.observedAt ?? dataset.observedAt }];
+  }));
   return <>
-    <p className="inline-note"><a href={dataset.source.url}>Wikipedia年表</a> · 一部収録 · {new Date(dataset.observedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}取得 · <a href={dataset.source.licenseUrl}>CC BY-SA 4.0</a></p>
-    {records.length ? <ol className="row-list">{records.slice(0, 3).map(e => {
+    {records.length ? <ol className="row-list">{visible.map(e => {
       const player = dataset.players.find(p => p.playerId === e.playerId)!;
       const query = new URLSearchParams({ player: e.playerId, event: e.id });
       return <li key={e.id}><Link className="player-row" to={`/NPB/moves?${query}`}><span className="player-row__body">
         <strong>{player.name}</strong><small>{playerEventLabels[e.kind]} · {e.relatedTeamIds.map(clubName).join("・")}</small>
       </span><time dateTime={e.recordedDate}>{e.recordedDate.slice(5).replace("-", "/")}</time></Link></li>;
     })}</ol> : <p>フォローに関連する記事記載は未収録です。</p>}
-    <Link className="section-action" to="/NPB/moves?follow=1">関連する記事記録をすべて見る →</Link>
+    {sources.size > 0 && <details className="source-note">
+      <summary>収録範囲・出典</summary>
+      <p>Wikipediaから一部収録（<a href={dataset.source.licenseUrl}>CC BY-SA 4.0</a>）</p>
+      {[...sources].map(([url, source]) => <p key={url}><a href={url}>{source.label}</a> · {new Date(source.observedAt).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}取得</p>)}
+    </details>}
+    <Link className="section-action" to="/NPB/moves?follow=1">フォロー中の選手・球団の動きを見る →</Link>
   </>;
 }
 
