@@ -277,6 +277,13 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.open).toBe(false);
     expect(container.querySelector("output")?.textContent).toBe(currentUrl);
     expect(container.querySelector('.scoreboard-list a')?.getAttribute("href")).toBe(domesticLink);
+    await act(async () => internationalButton.click());
+    const regular = container.querySelector<HTMLButtonElement>(".game-competition-nav button:first-child")!;
+    expect(regular.textContent).toBe("公式戦");
+    await act(async () => regular.click());
+    expect(entry.open).toBe(false);
+    expect(container.querySelector("output")?.textContent).toBe(currentUrl);
+    expect(container.querySelector('.scoreboard-list a')?.getAttribute("href")).toBe(domesticLink);
     async function openTournament(id: string) {
       await act(async () => internationalButton.click());
       await act(async () => {

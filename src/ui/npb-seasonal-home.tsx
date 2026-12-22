@@ -7,6 +7,8 @@ export function NpbSeasonalHome({supporting=false,now}:{supporting?:boolean;now:
   const [params]=useSearchParams();
   const context=npbSeasonalHome(now,params.get("homeSeason"));
   const labels: Record<string,string> = {
+    "/NPB/history?cohort=ageSeason&age=26&ageMode=collected":"26歳までを比較",
+    "/NPB/my":"Myで整理",
     "/NPB/cs?season=2026":"クライマックスシリーズ",
     "/NPB/talent/2026?view=results&forecast=final":"ドラフト結果",
     "/NPB/postseason?stage=japan_series&season=2026":"日本シリーズ",
@@ -17,7 +19,7 @@ export function NpbSeasonalHome({supporting=false,now}:{supporting?:boolean;now:
       const series=link.to.includes("japan_series"),draft=link.to.includes("/2026?");
       if (index > 0 && context.mode !== "autumn") {
         return <Link key={link.to} to={link.to} className="seasonal-story-link">
-          <span>{link.label}</span><ChevronRight size={16} aria-hidden="true" />
+          <span>{labels[link.to] ?? link.label}</span><ChevronRight size={16} aria-hidden="true" />
         </Link>;
       }
       return <Link key={link.to} to={link.to} aria-label={link.label} className={index===0?"seasonal-story--lead":"seasonal-story--secondary"}>
@@ -27,6 +29,6 @@ export function NpbSeasonalHome({supporting=false,now}:{supporting?:boolean;now:
       </Link>;
     })}</div>
     <nav className="offseason-home-links" aria-label="オフシーズンの選手情報"><Link to="/NPB/moves">FA・移籍など <span aria-hidden="true">→</span></Link><Link to="/NPB/moves?kind=contract_renewal">契約更改 <span aria-hidden="true">→</span></Link></nav>
-    <details className="source-note seasonal-options"><summary>収録範囲</summary><p>{context.description}</p><p>{context.unavailable}</p><p className="inline-note">{context.date}（日本時間）の暦を使った案内です。実際の開催状況・公式日程・データ更新の証拠ではありません。</p><Link to="/NPB/moves">契約・移籍・引退の記事記載 →</Link></details>
+    <details className="source-note seasonal-options"><summary>収録範囲</summary><p>{context.description}</p><p>{context.unavailable}</p><p className="inline-note">{context.date}（日本時間）の暦を使った案内です。実際の開催状況・公式日程・データ更新の証拠ではありません。</p><Link to="/NPB/moves">契約・移籍・引退の情報を見る →</Link></details>
   </section>;
 }

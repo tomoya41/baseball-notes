@@ -69,6 +69,13 @@ export function App({ services }: { services: Services }) {
       event.preventDefault(); document.getElementById("main-content")?.focus();
     }}>本文へ移動</a>
     <header className="app-header"><Link className="brand" to={`/${league}/home`} aria-label="Baseball Notes ホーム">
+      <svg className="brand-ball" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="currentColor" />
+        <g transform="rotate(33 20 20)" stroke="var(--color-surface)" strokeWidth="1.85" strokeLinecap="round">
+          <path d="M8 7Q19 20 8 33M32 7Q21 20 32 33" />
+          <path d="m9 12 4-2m-2 7 4-1m-4 6h4m-6 5 4 2m18-17-4-2m2 7-4-1m4 6h-4m6 5-4 2" />
+        </g>
+      </svg>
       <span><strong>BASEBALL</strong><small>NOTES</small></span>
     </Link><div className="app-header-actions"><nav className="league-switch" aria-label="リーグ切替">{(["NPB", "MLB"] as const).map(item => <Link key={item} to={switchPath(item)} aria-current={league === item ? "true" : undefined}>{item}</Link>)}</nav><ThemeControl /><ShareLink compact key={location.pathname + location.search} /></div></header>
     {favoriteMessage && <p className={`toast${favoriteError ? " toast--error" : ""}`}

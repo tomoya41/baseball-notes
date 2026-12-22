@@ -1,30 +1,30 @@
 /* Shared NPB Home and Games composition. Uses the app's light/dark and data-state tokens. */
 .home-hub .home-controls {
   display: grid;
-  gap: .45rem;
-  border: 1px solid #254264;
-  border-radius: var(--radius-lg);
-  padding: .75rem .75rem 0;
-  background: linear-gradient(90deg, #0a1c34 2%, #102943c2 60%, #10294360),
-    url("../assets/editorial/postseason-v1.webp") center 48% / cover, #102943;
+  position: relative;
+  gap: .4rem;
+  padding: .6rem .875rem 0;
+  margin: 0;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #071d3e 4%, #113975da 56%, #03234a77),
+    url("../assets/editorial/postseason-v1.webp") center 44% / cover, #102943;
 }
-.home-hub .home-controls > .competition-header > div { display: flex; align-items: baseline; gap: .25rem .55rem; }
-.home-hub .home-controls .competition-header h1 { color: white; font-size: 1.25rem; font-weight: 850; letter-spacing: .045em; }
-.home-hub .home-controls .competition-header p { color: #e2ecfc; }
-.home-player-search { display: flex; gap: 2px; border-radius: var(--radius-sm); background: var(--color-surface); }
-.home-player-search label { display: flex; align-items: center; gap: .45rem; padding-inline-start: .65rem; min-width: 0; flex: 1; color: var(--color-muted); }
+.home-hub .home-controls > .competition-header > div { display: flex; align-items: center; gap: .5rem; }
+.home-hub .home-controls .competition-header h1 { color: white; font-size: 1.5rem; font-weight: 900; font-style: italic; letter-spacing: -.04em; }
+.home-hub .home-controls .competition-header p { color: #eef5ff; font-size: .875rem; }
+.home-hub .competition-season select { color-scheme: dark; color: white; background: #0a2348; border: 1px solid #ffffff45; border-radius: 9px; }
+.home-player-search { display: flex; gap: 2px; border-radius: 10px; background: #f8fbff; padding: 3px; }
+.home-player-search label { display: flex; align-items: center; gap: .45rem; padding-inline-start: .65rem; min-width: 0; flex: 1; color: #435b78; }
 .home-player-search label svg { flex: none; }
 .home-player-search input {
   flex: 1; width: 0; min-width: 0; min-height: var(--touch); padding: .35rem 0; border: 0;
-  border-radius: 0; background: transparent; color: var(--color-text); font: inherit;
+  background: transparent; color: #102943; color-scheme: light; font: inherit;
 }
-.home-player-search input::placeholder { color: var(--color-muted); opacity: 1; }
-.home-player-search button { min-height: var(--touch); padding-inline: .85rem; background: #205cbb; color: white; font-weight: 700; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.home-player-search input::placeholder { color: #52657b; opacity: 1; }
+.home-player-search button { min-height: var(--touch); padding-inline: 1rem; background: #1b5ad6; color: white; font-weight: 750; border-radius: 8px; }
 .home-hub .home-mode-nav { margin: 0; border: 0; }
-.home-hub .home-mode-nav button { min-height: var(--touch); color: #e2ecfc; background: #10263ce6; }
-.home-hub .home-mode-nav button[aria-pressed=true] {
-  background: #203e5b; color: white; border-bottom-color: #8cc5ff;
-}
+.home-hub .home-mode-nav button { min-height: var(--touch); color: #d7e6ff; background: transparent; }
+.home-hub .home-mode-nav button[aria-pressed=true] { color: white; border-bottom-color: #89ddff; font-weight: 850; background: #ffffff0f; }
 .home-following { margin-block: .75rem; }
 .home-following .section-header { margin-block-end: .35rem; }
 .home-following-players { display: grid; gap: .35rem; }
@@ -44,22 +44,33 @@
 .home-following-player .home-following-action { display: inline-flex; align-items: center; gap: .2rem; padding-inline: .45rem; font-size: .8125rem; font-weight: 700; }
 .home-following-teams { display: flex; flex-wrap: wrap; column-gap: .65rem; }
 .home-following-teams a { display: inline-flex; align-items: center; min-height: var(--touch); gap: .35rem; overflow-wrap: anywhere; }
-.home-primary-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-block: .55rem; }
+.home-primary-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .25rem;
+  margin: .625rem 0 1rem;
+}
 .home-primary-actions a {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: .2rem .35rem;
+  display: grid;
+  place-items: center;
+  align-content: start;
+  gap: .35rem;
+  padding: .25rem 0;
   min-height: var(--touch);
-  padding: .4rem .25rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  font-size: .75rem;
+  text-align: center;
   overflow-wrap: anywhere;
 }
-.home-primary-actions svg { width: 1rem; height: 1rem; color: var(--brand); }
-.home-primary-actions strong { color: var(--color-text); font-size: .8125rem; }
+.home-primary-actions svg {
+  color: var(--brand);
+  width: 2.625rem;
+  height: 2.625rem;
+  padding: .6rem;
+  background: var(--brand-soft);
+  border-radius: 12px;
+}
+.home-primary-actions a:hover svg { background: #1855c7; color: #fff; }
+.home-primary-actions strong { color: var(--color-text); font-weight: 750; }
 .home-international-link {
   display: flex;
   align-items: center;
@@ -76,6 +87,114 @@
 .home-international-link > span:first-child { display: grid; }
 .home-international-link strong { color: var(--color-text); }
 
+/* Primary NPB tabs share a compact heading and full-size destination controls. */
+:is(.game-schedule, .npb-player-search) > .page-heading,
+.npb-records-screen > .personal-records-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .375rem .75rem;
+  justify-content: space-between;
+  margin: .875rem 0;
+  padding: 0;
+  border: 0;
+}
+:is(.game-schedule, .npb-player-search) > .page-heading h1,
+.npb-records-screen > .personal-records-heading h1 {
+  font-size: 1.375rem;
+  letter-spacing: -.03em;
+  border-inline-start: 4px solid var(--brand);
+  line-height: 1.25;
+  padding-inline-start: .6rem;
+  margin: 0;
+}
+:is(.game-schedule, .npb-player-search) > .page-heading .eyebrow,
+.npb-records-screen > .personal-records-heading .eyebrow {
+  order: 1;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: .6875rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.npb-player-search > .search-field {
+  margin-block: 0 .5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding-inline: .85rem;
+}
+.npb-player-search > .search-field:focus-within { border-color: var(--brand); }
+.npb-player-search > .explorer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  margin: .3rem 0;
+  padding: 0;
+  border: none;
+}
+.npb-player-search > .explorer-links a {
+  flex: 1 0 auto;
+  justify-content: center;
+  padding: .35rem .65rem;
+  border-radius: 9px;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  border: none;
+  background: var(--color-surface);
+  text-align: center;
+}
+.npb-player-search > .explorer-links a[aria-current] { color: #fff; background: #1b58c8; }
+.npb-player-search .discovery-tools { margin-block: .2rem; }
+.npb-player-search .npb-directory-filter { margin-block: .625rem; }
+.npb-directory-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+.npb-directory-roles .filter-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  min-height: var(--touch);
+  padding: .375rem;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.npb-player-search .list-heading { flex-wrap: wrap; gap: .5rem; }
+.clear-player-filters {
+  min-height: var(--touch);
+  padding-inline: .25rem;
+  border: none;
+  background: transparent;
+  color: var(--brand);
+  font-size: .8125rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.npb-player-search .list-heading strong { font-size: 1rem; }
+.npb-player-search .list-heading > span { color: var(--brand); font-weight: 800; font-variant-numeric: tabular-nums; }
+.npb-player-search .npb-directory-row { padding-block: .625rem; }
+.npb-player-search .npb-directory-row strong { font-size: 1rem; }
+.npb-player-search .npb-directory-row .player-row__body {
+  gap: .2rem;
+  border-inline-start: 3px solid var(--club-accent,var(--color-border));
+  padding-inline-start: .6rem;
+}
+.game-schedule .scoreboard-list { background: transparent; border: 0; gap: .5rem; }
+.game-date-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .15rem .6rem;
+  margin: .65rem 0;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+.game-date-summary time { color: var(--color-text); font-weight: 650; }
 .game-competition-nav { display: flex; flex-wrap: wrap; gap: .3rem; margin-block: .45rem; }
 .game-competition-nav > :is(a, button) {
   flex: 1 0 max-content;
@@ -95,7 +214,7 @@
   line-height: 1.35;
   text-align: center;
 }
-.game-competition-nav > [aria-current="page"], .game-competition-nav > [aria-expanded="true"] { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
+.game-competition-nav > [aria-current="page"], .game-competition-nav > [aria-expanded="true"] { color: white; border-color: #1b58c8; background: #1b58c8; }
 .game-schedule [data-international-entry]:not([open]) { display: none; }
 .game-schedule [data-international-entry] summary { min-height: var(--touch); align-content: center; }
 .game-schedule [data-international-entry] :is(.international-count, .international-date) { white-space: nowrap; }
@@ -133,7 +252,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: .25rem .65rem;
   padding: .4rem .65rem;
-  border-inline-start: 3px solid var(--brand);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  margin-bottom: .5rem;
   background: var(--color-surface);
   font-variant-numeric: tabular-nums;
 }
@@ -141,13 +262,18 @@
 .scoreboard-row:has(.scoreboard-detail) .scoreboard-side { min-width: 0; grid-template-columns: minmax(0, 1fr) minmax(1ch, auto); gap: .4rem; }
 .scoreboard-row:has(.scoreboard-detail) .scoreboard-club { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .4rem; min-width: 0; overflow-wrap: anywhere; }
 .scoreboard-row:has(.scoreboard-detail) .scoreboard-club > small { display: inline-block; min-width: 4em; font-size: .75rem; font-weight: 500; color: var(--color-muted); }
-.scoreboard-row:has(.scoreboard-detail) .scoreboard-side > strong { font-size: 1.35rem; line-height: 1; }
+.scoreboard-row:has(.scoreboard-detail) .scoreboard-side > strong { font-size: 1.5rem; font-weight: 850; line-height: 1; }
 .scoreboard-row:has(.scoreboard-detail) .scoreboard-center { grid-column: 2; grid-row: 1; align-items: end; border: 0; border-inline-start: 1px solid var(--color-border); padding: 0 0 0 .5rem; text-align: end; }
 .scoreboard-center .scoreboard-status { padding: .12rem .3rem; border-radius: var(--radius-sm); background: var(--brand-soft); color: var(--color-text); }
 .scoreboard-detail { grid-column: 1 / -1; padding-block-start: .25rem; border-block-start: 1px solid var(--color-border); color: var(--brand); font-size: var(--type-caption); font-weight: 700; }
 .game-detail .game-jump-nav { margin-block: .4rem; }
 .game-detail .game-jump-nav button { min-height: var(--touch); }
 
+:root[data-large-font] .npb-player-search .npb-directory-filter { flex-direction: column; align-items: stretch; gap: .35rem; }
+:root[data-large-font] .npb-player-search .npb-directory-filter select { flex: auto; }
+:root[data-large-font] .home-hub .home-controls { padding-inline: .4rem; }
+:root[data-large-font] .home-player-search label { padding-inline-start: .2rem; gap: .2rem; }
+:root[data-large-font] .home-player-search button { padding-inline: .35rem; }
 :root[data-large-font] .home-primary-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root[data-large-font] .home-following-player { grid-template-columns: minmax(0, 1fr); }
 :root[data-large-font] .home-following-player .home-following-action { padding-inline: 0; }

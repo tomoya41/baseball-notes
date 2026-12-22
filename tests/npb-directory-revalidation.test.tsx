@@ -98,6 +98,9 @@ it("keeps queries and saved player links when the public directory cannot be ref
     expect(host.querySelector(".saved-player-entry")?.textContent).toContain("ヤクルト");
     expect(host.querySelector(".npb-player-search [role=status]")).toBeNull();
     expect(host.querySelector("output")?.textContent).toBe(query);
+    await act(async () => host.querySelector<HTMLButtonElement>(".clear-player-filters")!.click());
+    expect(host.querySelector("output")?.textContent).toBe("");
+    expect(host.querySelector(".clear-player-filters")).toBeNull();
   } finally { await act(async () => root.unmount()); host.remove(); }
 });
 

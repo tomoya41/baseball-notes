@@ -67,9 +67,12 @@ describe("NPB Player Directory", () => {
     expect(ready).not.toContain("サンプル選手");
     expect(ready).toContain("選手名を検索");
     expect(ready).toContain("すべての球団");
+    expect(ready).toContain("条件をクリア");
+    expect(ready.indexOf("選手名を検索")).toBeLessThan(ready.indexOf("打撃あり"));
+    expect(view("ready", fixture, "")).not.toContain("条件をクリア");
     const noFact = view("ready", fixture, "新規選手");
     expect(noFact).toContain(`/NPB/players/${ids.noFact}`);
-    expect(noFact).toContain("最近の成績なし");
+    expect(noFact).toContain("直近の成績は未収録");
     expect(view("ready", fixture, "なし")).toContain("該当する選手が見つかりません");
     expect(view("loading", null)).toContain("読み込み中");
     expect(view("error", null)).toContain("選手一覧を取得できませんでした");

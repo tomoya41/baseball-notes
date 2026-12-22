@@ -1,3 +1,4 @@
+import { clubStyle } from "../presentation/club-style";
 import { battingDisplayRole, battingView, includesBattingRole } from "../domain/player-display-role";
 import { BattingViewControl } from "./player-display-role";
 import { useMemo, useState } from "react";
@@ -20,7 +21,13 @@ export function NpbPlayerSearchView({ directory, state, query, onQueryChange, te
   favorites?:Favorite[]|undefined;toggle?:((target:Pick<Favorite,"kind"|"entityId"|"league">)=>void)|undefined;saving?:boolean|undefined;
   query: string; onQueryChange: (value: string) => void; teamId: string; onTeamChange: (value: string) => void;
   role: Role; onRoleChange: (value: Role) => void; retry?: () => void; retrying?: boolean }) {
-  const [displayParams]=useSearchParams();
+  const [displayParams, setDisplayParams] = useSearchParams();
+  const filtered = Boolean(query || teamId || role !== "all");
+  const resetFilters = () => {
+    const next = new URLSearchParams(displayParams);
+    for (const key of ["q", "team", "role", "battingView"]) next.delete(key);
+    setDisplayParams(next, { replace: true });
+  };
   const players = useMemo(() => directory ? searchNpbPlayers(directory.players, query,
     { teamId, role }).filter(p=>role!=="batter"||includesBattingRole(battingDisplayRole(p.position?[p.position]:[]),battingView(displayParams))) : [], [directory, query, teamId, role, displayParams]);
   const teams = useMemo(() => new Map(directory?.teams.map((team) => [team.id, team.shortName]) ?? []), [directory]);
@@ -29,7 +36,12 @@ export function NpbPlayerSearchView({ directory, state, query, onQueryChange, te
   const [expandedKey, setExpandedKey] = useState(filterKey);
   const visibleLimit = expandedKey === filterKey ? limit : 80;
   return <div className="screen npb-player-search">
-    <PageHeading eyebrow="NPB" title="選手" />
+    <PageHeading eyebrow="NPB · Players" title="選手" />
+    {directory && <label className="search-field"><Search size={20} aria-hidden="true" />
+      <span className="sr-only">選手名を検索</span>
+      <input type="search" placeholder="選手名を入力" value={query}
+        onChange={(event) => onQueryChange(event.target.value)} />
+    </label>}
     <DiscoveryNavigation league="NPB" />
 
     {!directory && (state === "error" ? <DataState kind="source-unavailable" title="選手一覧を取得できませんでした" /> : <LoadingSkeleton />)}
@@ -40,11 +52,6 @@ export function NpbPlayerSearchView({ directory, state, query, onQueryChange, te
       </button>}
     </>}
     {directory && <>
-      <label className="search-field"><Search size={20} aria-hidden="true" />
-        <span className="sr-only">選手名を検索</span>
-        <input type="search" placeholder="選手名を入力" value={query}
-          onChange={(event) => onQueryChange(event.target.value)} />
-      </label>
       <div className="npb-directory-filter">
         <label htmlFor="npb-directory-team">球団から探す</label>
         <select id="npb-directory-team" value={teamId} onChange={(event) => onTeamChange(event.target.value)}>
@@ -53,24 +60,26 @@ export function NpbPlayerSearchView({ directory, state, query, onQueryChange, te
         </select>
       </div>
       {teamId && teams.has(teamId) && <Link className="text-link" to={`/NPB/teams/${encodeURIComponent(teamId)}/players`}>{teams.get(teamId)}の選手を背番号・年度で探す →</Link>}
-      <details className="search-filters"><summary><span>{role === "all" ? "全選手" : role === "batter" ? "打撃" : "投球"}{role === "batter" && battingView(displayParams) !== "standard" && ` · ${battingView(displayParams) === "pitchers" ? "投手の打撃" : "全選手の打撃"}`}</span><strong>成績で絞り込み</strong></summary>
       <div className="chip-list npb-directory-roles" role="group" aria-label="記録の種類">
-        {([{ id: "all", label: "すべて" }, { id: "batter", label: "打撃データあり" },
-          { id: "pitcher", label: "投球データあり" }] as const).map((item) =>
+        {([{ id: "all", label: "すべて" }, { id: "batter", label: "打撃あり" },
+          { id: "pitcher", label: "投球あり" }] as const).map((item) =>
           <button key={item.id} type="button" className="filter-chip" aria-pressed={role === item.id}
             onClick={() => onRoleChange(item.id)}>{item.label}</button>)}
       </div>
-      {role==="batter"&&<BattingViewControl />}</details>
-      <div className="list-heading"><strong>{query || teamId || role !== "all" ? "検索結果" : "選手一覧"}</strong><span>{players.length}人</span></div>
+      {role==="batter"&&<BattingViewControl />}
+      <div className="list-heading"><strong>{filtered ? "検索結果" : "選手一覧"}</strong>
+        <span aria-live="polite" aria-atomic="true">{players.length}人</span>
+        {filtered && <button type="button" className="clear-player-filters" onClick={resetFilters}>条件をクリア</button>}
+      </div>
       {players.length ? <div className="row-list">{players.slice(0, visibleLimit).map((player) =>
-        <div className="surface-favorite search-player-row" key={player.playerId}><Link className="player-row npb-directory-row"
+        <div className="surface-favorite search-player-row" key={player.playerId}><Link className="player-row npb-directory-row" style={clubStyle(player.teamId ?? undefined)}
           to={`/NPB/players/${encodeURIComponent(player.playerId)}`} state={{ npbPlayerSearch: displayParams.toString() }}>
           <span className="player-row__body"><strong>{player.displayName}</strong>
             <small>{player.teamId ? teams.get(player.teamId) : "所属球団未登録"}
               {player.position ? ` · ${positionDefinitions[player.position]}` : ""}
               {player.battingAvailable || player.pitchingAvailable ?
                 ` · ${[player.battingAvailable && "打撃", player.pitchingAvailable && "投球"].filter(Boolean).join("・")}データあり` :
-                " · 最近の成績なし"}</small>
+                " · 直近の成績は未収録"}</small>
           </span><ChevronRight className="row-chevron" size={19} aria-hidden="true" />
         </Link><PlayerListTools name={player.displayName}><Link className="compare-add" aria-label={`${player.displayName}を比較に追加`} to={`/NPB/compare?players=${encodeURIComponent(player.playerId)}&role=${player.pitchingAvailable && !player.battingAvailable ? "pitching" : "batting"}`}>比較</Link><CollectionButton league="NPB" playerId={player.playerId} name={player.displayName} /></PlayerListTools>{toggle&&<FavoriteButton active={favorites.some(f=>f.league==="NPB"&&f.kind==="player"&&f.entityId===player.playerId)}
           saving={saving} label={player.displayName} onClick={()=>toggle({kind:"player",league:"NPB",entityId:player.playerId})}/>}</div>)}</div> : <DataState kind="no-data" title="該当する選手が見つかりません" />}
