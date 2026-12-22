@@ -3,7 +3,7 @@ import { clubStyle } from "../presentation/club-style";
 import { currentTeamPlayers, sortTeamPlayers } from "../presentation/team-player-list";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeftRight, CalendarDays, ChartColumn, Search } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, ChartColumn, Globe2, Search } from "lucide-react";
 import type { Services } from "../app/services";
 import type { Favorite } from "../domain/models";
 import { matchesNpbTeamSeasonGeneration, type NpbCatalog, type NpbTeamSeason } from "../domain/npb-product-contract";
@@ -65,6 +65,7 @@ export function NpbHome({ services, favorites, toggle, saving }: { services: Ser
   const shortcuts = <nav className="home-primary-actions" aria-label="野球データの入口">
     <Link to="/NPB/schedule"><CalendarDays aria-hidden="true" /><strong>日程・結果</strong></Link>
     <Link to="/NPB/compare"><ChartColumn aria-hidden="true" /><strong>選手比較</strong></Link>
+    <Link to="/NPB/schedule?view=international"><Globe2 aria-hidden="true" /><strong>日本代表</strong></Link>
     <Link to="/NPB/moves"><ArrowLeftRight aria-hidden="true" /><strong>移籍・契約</strong></Link>
   </nav>;
   const international = context.date >= "2026-11-01" && context.date <= "2026-11-15" &&
@@ -84,9 +85,9 @@ export function NpbHome({ services, favorites, toggle, saving }: { services: Ser
       <button type="submit">検索</button>
     </form>}
     <HomeModeNav active={view} onChange={changeView} modes={[{id:"scores",label:"トップ"},{id:"standings",label:"順位表"},{id:"follow",label:"フォロー"}]} /></div>
-    {view === "scores" && showFollowingFirst && <>{following}{shortcuts}{international}</>}
+    {view === "scores" && <>{showFollowingFirst && following}{shortcuts}{international}</>}
     <NpbHomeLead now={now} requested={params.get("homeSeason")} favorites={favorites} visible={view === "scores"}/>
-    {view === "scores" && !showFollowingFirst && <>{shortcuts}{international}{following}</>}
+    {view === "scores" && !showFollowingFirst && following}
     {view === "scores" && (context.mode === "regular" ? savedResults : <details className="home-tools" onToggle={e=>setSavedOpen(e.currentTarget.open)}><summary>公式戦の保存済み結果</summary>{savedOpen && savedResults}</details>)}
     {view === "standings" && <NpbStandings services={services} onEffectiveDate={setEffectiveDate} />}
     {view === "follow" && <><NpbToday services={services} favorites={favorites} toggle={toggle} saving={saving} personal /><NpbPersonalDashboard services={services} favorites={favorites} toggle={toggle} saving={saving} compact /><section className="home-section"><SectionHeader title="お気に入り選手" action="My" to="/NPB/my" /><NpbSavedPlayers repository={services.directory} favorites={favorites} toggle={toggle} saving={saving} compact /></section></>}

@@ -47,7 +47,8 @@ describe("reconstructed sports presentation boundaries", () => {
     ];
     const html = render(<ComparisonBars rows={rows} metric="ERA" />);
     expect(html).toContain("0.00"); expect(html).toContain("2.50 *"); expect(html).toContain("—");
-    expect(html.match(/style="width:/g)).toHaveLength(2);
+    expect([...html.matchAll(/style="--bar-ratio:([^"]+)"/g)].map(match => match[1])).toEqual(["0", "1"]);
+    expect(html).toContain('<div class="comparison-bar__track" aria-hidden="true"></div>');
     expect(html).toContain("順位や優劣の判定ではありません"); expect(html).not.toContain("8.00");
   });
 });

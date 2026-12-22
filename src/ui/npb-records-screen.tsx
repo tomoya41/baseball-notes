@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeftRight, ChevronRight, ClipboardList, Flag, ChartNoAxesCombined, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { GameSurfaceReader } from "../application/game-surface";
 import type { NpbRecords } from "../domain/npb-records";
@@ -14,7 +15,7 @@ export function RecordsView({ payload }: { payload: NpbRecords }) {
     {payload.readiness !== "ready" ? <section className="records-gate" aria-labelledby="records-gate-title">
       <span className="records-status-label">順位の公開待ち</span>
       <h2 id="records-gate-title">{payload.season}年シーズン集計を確認中</h2>
-      <p>収録範囲と規定到達の確認が揃った順位を掲載します。</p>
+      <p>試合の収録状況と規定到達を確認できた時点で、順位を掲載します。</p>
       <details className="records-gate-detail"><summary>確認している条件</summary>
         <p>シーズンの収録 {payload.coverage === "complete" ? "確認済み" : "確認中"} · 規定到達 {payload.qualifierStatus === "verified" ? "確認済み" : "確認中"}</p>
         {payload.reasons.length > 0 && <ul>{[...new Set(payload.reasons)].map(reason => <li key={reason}>{readinessReasonLabel(reason)}</li>)}</ul>}
@@ -32,6 +33,14 @@ export function RecordsView({ payload }: { payload: NpbRecords }) {
   </>;
 }
 
+const recordDestinations = [
+  { to: "/NPB/awards", title: "タイトル・表彰", hint: "受賞した選手を年度別に探す", icon: Trophy },
+  { to: "/NPB/milestones", title: "シーズンの節目", hint: "達成した記録", icon: Flag },
+  { to: "/NPB/history?season=2025", title: "過去の成績を比較", hint: "選手の歩み", icon: ChartNoAxesCombined },
+  { to: "/NPB/talent/2026?view=results&forecast=final", title: "ドラフト結果", hint: "2026年の指名選手", icon: ClipboardList },
+  { to: "/NPB/moves", title: "選手の動向", hint: "移籍・契約など", icon: ArrowLeftRight },
+];
+
 export function NpbRecordsScreen({ repository }: { repository: Pick<GameSurfaceReader, "records"> }) {
   const [payload, setPayload] = useState<NpbRecords | null>(null), [error, setError] = useState(false), [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -41,11 +50,11 @@ export function NpbRecordsScreen({ repository }: { repository: Pick<GameSurfaceR
   }, [repository, attempt]);
 
   return <div className="screen npb-records-screen">
-    <header className="personal-records-heading"><p className="eyebrow">NPB / Records</p><h1>記録をたどる</h1><p>シーズンの数字から、選手の歩みへ。</p></header>
+    <header className="personal-records-heading"><p className="eyebrow">NPB · Records</p><h1>記録をたどる</h1></header>
     <nav className="records-paths" aria-label="記録の種類">
-      <Link to="/NPB/awards"><small>受賞年度から</small><strong>タイトル・表彰</strong><span aria-hidden="true">↗</span></Link>
-      <Link to="/NPB/milestones"><small>保存済みの数字から</small><strong>シーズンの節目</strong><span aria-hidden="true">↗</span></Link>
-      <Link to="/NPB/history?season=2025"><small>年度ごとに</small><strong>過去の成績を比較</strong><span aria-hidden="true">↗</span></Link>
+      {recordDestinations.map(({ to, title, hint, icon: Icon }) =>
+        <Link key={to} to={to}><Icon size={24} aria-hidden="true" /><strong>{title}</strong>
+          <small>{hint}</small><ChevronRight aria-hidden="true" size={18} /></Link>)}
     </nav>
     <section className="records-season-section" aria-labelledby="records-season-title">
       <div className="personal-section-heading"><h2 id="records-season-title">シーズン記録</h2><span>公式戦</span></div>

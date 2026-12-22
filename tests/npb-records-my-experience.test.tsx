@@ -73,7 +73,9 @@ it("keeps closed ranking data hidden while useful record destinations remain ava
   expect(div.textContent).toContain("シーズン集計を確認中");
   expect(div.textContent).not.toContain("公開してはいけない候補");
   await render(<NpbRecordsScreen repository={{ records: async () => records }} />);
-  for (const path of ["/NPB/awards", "/NPB/milestones", "/NPB/history?season=2025"]) expect(div.querySelector(`a[href="${path}"]`)).not.toBeNull();
+  const paths = [...div.querySelectorAll(".records-paths a")].map(link => link.getAttribute("href"));
+  expect(paths).toEqual(["/NPB/awards", "/NPB/milestones", "/NPB/history?season=2025",
+    "/NPB/talent/2026?view=results&forecast=final", "/NPB/moves"]);
   expect(div.textContent).toContain("2026年 · 公式戦");
   expect(div.textContent).not.toContain("0位");
 });

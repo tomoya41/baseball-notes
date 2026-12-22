@@ -136,9 +136,11 @@ export function NpbScheduleScreen({repository,favorites=[],toggle,saving=false}:
   if (manifest) effectiveDateParams.set("date", manifest.effectiveDate);
   const undatedParams = new URLSearchParams(params);
   undatedParams.delete("date");
-  return <div className="screen game-schedule"><PageHeading eyebrow="NPB" title="日程・結果"/>
+  return <div className="screen game-schedule"><PageHeading eyebrow="NPB · Games" title="日程・結果"/>
     <nav className="game-competition-nav" aria-label="試合の種類">
-      <Link to="/NPB/schedule" aria-current="page">公式戦</Link>
+      {internationalOpen
+        ? <button type="button" onClick={() => setInternationalOpen(false)}>公式戦</button>
+        : <Link to="/NPB/schedule" aria-current="page">公式戦</Link>}
       <Link to="/NPB/postseason">ポストシーズン</Link>
       <button type="button" aria-controls="international-game-entry" aria-expanded={internationalOpen}
         onClick={() => setInternationalOpen(!internationalOpen)}>侍ジャパン</button>
@@ -146,9 +148,10 @@ export function NpbScheduleScreen({repository,favorites=[],toggle,saving=false}:
     <InternationalGameEntry expanded={internationalOpen} onToggle={setInternationalOpen}
       selected={internationalTournament} onSelect={selectInternationalTournament}
       detail={internationalDetail}/>
-    <p className="game-collection-scope">{manifest ? <span>公開基準日 <time dateTime={manifest.effectiveDate}>{manifest.effectiveDate}</time></span> : "保存済みの公式戦を確認"}<Link to="/NPB/preseason">オープン戦 · 未収録</Link></p>
-    {savedResultDay && <p className="game-collection-scope"><span>直近の収録結果 <time dateTime={savedResultDay}>{savedResultDay}</time></span>
-      <Link to={`?${effectiveDateParams}`}>基準日の収録状況 →</Link></p>}
+    <div className="game-date-summary">
+      <span>{manifest ? <>公開基準日 <time dateTime={manifest.effectiveDate}>{manifest.effectiveDate}</time></> : "保存済みの公式戦を確認"}</span>
+      {savedResultDay && <span>直近の収録結果 <time dateTime={savedResultDay}>{savedResultDay}</time></span>}
+    </div>
     {manifest&&date&&!outsideRange&&<DateRibbon date={date} min={manifest.from} max={manifest.to} onChange={change} />}
     {team&&<div className="game-collection-scope"><strong>{npbTeamShortName(team)}の試合</strong><Link to={`/NPB/schedule${unfiltered.size?`?${unfiltered}`:""}`}>すべての球団を表示</Link></div>}
     {failed?<>{payload?<p className="inline-note" role="status">更新を確認できないため、保存済みの日程を表示しています。</p>:<DataState kind="source-unavailable" title="日程を読み込めません"/>}<button className="button button--secondary" onClick={retry}>日程を再読み込み</button></>:
@@ -157,6 +160,10 @@ export function NpbScheduleScreen({repository,favorites=[],toggle,saving=false}:
         <Link className="button button--secondary" to={`?${undatedParams}`}>保存済みの日付へ</Link></> :
       !payload&&<LoadingSkeleton/>}
     {payload&&<GameDateView payload={payload} team={team}/>}
+    <nav className="game-collection-scope" aria-label="収録状況と関連日程">
+      {savedResultDay && <Link to={`?${effectiveDateParams}`}>基準日の収録状況 →</Link>}
+      <Link to="/NPB/preseason">オープン戦 · 未収録</Link>
+    </nav>
     {!team&&payload&&toggle&&<details><summary>この日の球団をフォロー</summary><div className="row-list">{[...new Map(payload.games.flatMap(g=>[g.away,g.home]).map(t=>[t.id,t])).values()].map(t=><div className="surface-favorite" key={t.id}><Link className="player-row" to={`/NPB/teams/${encodeURIComponent(t.id)}`}>{t.name}</Link><TeamFavorite league="NPB" teamId={t.id} name={t.name} favorites={favorites} toggle={toggle} saving={saving}/></div>)}</div></details>}
   </div>;
 }

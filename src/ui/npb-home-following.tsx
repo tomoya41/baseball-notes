@@ -21,7 +21,7 @@ export function NpbHomeFollowing({ repository, favorites }: {
         const name = player?.displayName ?? historical?.article ?? "保存した選手", role = player?.playerType === "pitcher" ? "pitching" : "batting";
         const to = historical ? historicalPlayerRoute(f.entityId) : `/NPB/players/${f.entityId}`;
         return <article className="home-following-player" key={f.entityId}>
-          <Link to={to}><strong>{name}</strong><small>{historical ? "過去年度の成績" : player?.teamId ? `${directory?.teams.find(t => t.id === player.teamId)?.shortName ?? "球団未確認"} · 保存済み所属` : "所属未確認"}</small></Link>
+          <Link to={to}><strong>{name}</strong><small>{historical ? "過去年度の成績" : player?.teamId ? `${directory?.teams.find(t => t.id === player.teamId)?.shortName ?? "球団未確認"} · ${directory?.effectiveDate}時点` : "所属未確認"}</small></Link>
           <Link className="home-following-action" to={historical ? to : `${to}/seasons?season=2026&role=${role}`}>年度成績<span aria-hidden="true"> ↗</span></Link>
         </article>;
       })}</div>

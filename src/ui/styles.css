@@ -308,18 +308,24 @@ details[open]>summary {
   min-height: 44px;
 }
 
+.brand strong, .brand small {
+  font-weight: 950;
+  font-style: italic;
+  font-family: "Arial Black", Arial, sans-serif;
+}
 .brand strong {
   display: block;
   font-size: .875rem;
-  letter-spacing: .045em;
-  line-height: 1.2;
+  letter-spacing: -.035em;
+  line-height: 1.05;
 }
 
 .brand small {
   display: block;
-  font-size: .625rem;
+  font-size: .75rem;
+  color: var(--brand);
   letter-spacing: .21em;
-  line-height: 1.4;
+  line-height: 1.15;
 }
 
 .app-header-actions {
@@ -362,8 +368,8 @@ details[open]>summary {
 }
 
 .league-switch a[aria-current] {
-  background: var(--color-text);
-  color: var(--color-bg);
+  background: #1c58c7;
+  color: white;
 }
 
 .icon-button {
@@ -376,7 +382,7 @@ details[open]>summary {
   color: var(--color-muted);
 }
 
-.share-link--compact {
+.app-header .share-link--compact {
   position: relative;
   margin: 0;
 }
@@ -427,8 +433,12 @@ details[open]>summary {
 
 .bottom-nav a[aria-current] {
   color: var(--brand);
-  background: transparent;
-  box-shadow: inset 0 2px var(--brand);
+  background: var(--brand-soft);
+  border-radius: 12px;
+  font-weight: 800;
+}
+.bottom-nav a[aria-current] svg {
+  stroke-width: 2.4;
 }
 
 :root[data-large-font] .bottom-nav a {
@@ -496,6 +506,7 @@ details[open]>summary {
 }
 
 .section-action,.text-link {
+  min-width: 44px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -1045,7 +1056,8 @@ details[open]>summary {
 .toast {
   position: fixed;
   left: 50%;
-  top: calc(80px + env(safe-area-inset-top));
+  bottom: calc(84px + env(safe-area-inset-bottom) + 1.25rem);
+  pointer-events: none;
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
   width: max-content;
