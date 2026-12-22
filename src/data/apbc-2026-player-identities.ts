@@ -70,9 +70,38 @@ const reviewedBatteryPlayers = [
     "abb6ee75-a800-49f6-a673-a04e321f0986", "eba3a3195d15dc211b2d3dbf4ba74ec64ca1e3dae5ef4886be8e08ee48ca692a"],
 ] as const;
 
+// Selection evidence alone does not establish a game appearance.
+const reviewedSelections = [
+  // 佐々木泰
+  [4989618, 112130411, "11015150", "fe036654-2cac-480e-b2ef-80f2cb2fb479",
+    "3f4a8367-1011-4547-9d78-d031f6a614dd", "eff016531211cf997a747c2f9e4261a0efa40222258c82fcf95ba7bbef94f111"],
+  // 庄子雄大
+  [4994884, 112004667, "01205150", "53651cb1-d24c-48f4-a5d7-1c639b1402e5",
+    "fa78f792-0ca4-4ace-b902-6d3b3c92e028", "dc8d7d9f2b6233375936f1e3a91d2769372164543afe30a358e443a90a670d55"],
+  // 山口航輝
+  [3959523, 112246023, "91895138", "4ed35a51-97aa-4c65-a04f-ff11bcdae9f2",
+    "606fdc97-bf67-41f6-bbac-9f7d96f37511", "cd09fae8ef326c92f5935ef6bfa4460000fd58ee137e3c9f9a664b48fb6572f2"],
+  // 山縣秀
+  [5012692, 112085670, "63165150", "49f11f68-d9bf-459c-accf-c62207cc6371",
+    "4382396b-a0b0-4b5e-903a-ea2c0c19a0e0", "e247ed2b4a2a5f36536d8f3fe12d50309a779734c79d55563574c41bf316fcf5"],
+  // 度会隆輝
+  [4637511, 112006702, "33535159", "b1cd976f-ee49-4db9-955f-d06423f7b1ce",
+    "7cf97bfe-d544-44d4-a461-6fea52b4930a", "5ab76a05e783a8b924a48129c6fff224965ac853ff573375bf01b7879a39d504"],
+  // 佐々木俊輔
+  [4848313, 112014644, "51955159", "e95a1564-902e-4172-bed6-4f8b4ba85736",
+    "e07f262f-98d9-452e-ba88-cc72abc833db", "670cb7dceabf8e32cabd26460d2a9d2889c7700f6287566b62d15921fc5e132c"],
+  // 長谷川信哉
+  [4424985, 112167917, "81685153", "9e4c41ed-b0a4-4fcf-9ab8-38032fb30ef9",
+    "16da43cf-2038-48b3-bba9-02bf71bb59c7", "fc190a1669ae2f182efbf37e3f6a7c6797c76c71c7e06a7892e6feeb21772f32"],
+  // 辰見鴻之介
+  [4813473, 112234992, "71075157", "1126d330-48c0-4080-86f3-f4a847093e73",
+    "7373299c-683a-466e-a896-8ccd506891df", "14fd9faf806a067b008f7d20c7260503ab58cc5d7795cc442cf3b86adfd16cbd"],
+] as const;
+
 const identityReviews = [
   ...reviewedPlayers.map(row => ({ row, reviewDate: reviewedAt })),
   ...reviewedBatteryPlayers.map(row => ({ row, reviewDate: batteriesReviewedAt })),
+  ...reviewedSelections.map(row => ({ row, reviewDate: "2026-12-22T14:03:10Z" })),
 ];
 
 export const { sources: apbcIdentitySources, identities: apbcIdentities } = buildNpbInternationalIdentityEvidence(identityReviews);

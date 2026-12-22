@@ -21,7 +21,7 @@ import { tournamentAwardName, tournamentAwardPositions } from "../presentation/i
 const innings = (outs: number) => formatMetric(ratio(outs, 1), metrics.outs!);
 const exhibitionBoxes = new Map([...samuraiInternationalOfficialBoxes, ...samurai2026OfficialBoxes]);
 
-function InternationalPlayerRow({ name, npbPlayerId, children }: { name: string | undefined; npbPlayerId: string | undefined; children: ReactNode }) {
+function InternationalPlayerRow({ name, npbPlayerId, children }: { name: string | undefined; npbPlayerId: string | undefined; children?: ReactNode }) {
   const player = <><strong>{name}</strong>{children}</>;
   return <li className="player-row">
     {npbPlayerId ? <Link className="player-row__body international-player-link" to={`/NPB/players/${npbPlayerId}`}>
@@ -161,7 +161,9 @@ export function InternationalGameEntry({ expanded, onToggle, selected, onSelect,
         {roster && <details className="advanced-disclosure" data-international-detail="selections" open={detail === "selections"}><summary>代表に選ばれた選手 · {roster.players.length}人</summary>
           <p className="inline-note">{formatDate(roster.announcedAsOf, true)}時点の発表。登録名簿は未収録です。</p>
           {[...positions].map(position => <div key={position}><h4>{position}</h4>
-            <p>{roster.players.filter(player => player.position === position).map(player => player.name).join("、")}</p></div>)}
+            <ul className="international-selections">{roster.players.filter(player => player.position === position).map(player =>
+              <InternationalPlayerRow key={player.id} name={player.name} npbPlayerId={npbPlayers.get(player.id)} />)}
+            </ul></div>)}
         </details>}
         {appearances.size > 0 && <details className="advanced-disclosure" data-international-detail="appearances" open={detail === "appearances"}>
           <summary>出場を確認した選手 · {appearances.size}人</summary>

@@ -141,7 +141,7 @@ function edition(tournamentId: string, rows: readonly ResultRow[], stats?: Japan
   appearances.push(...lineupAppearances.filter(row => !present.has(`${row.gameId}|${row.playerId}`)));
   const appearanceSource = czech2024 ? czech2024AppearanceSource : premier122024 ? premier122024AppearanceSource : wbc2023 ? wbc2023AppearanceSource : wbc2026 ? { sourceRevisionId: wbc2026LineupRevision, sourceRecordId: "試合結果/先発・バッテリー" }
     : apbc2023 ? { sourceRevisionId: apbc2023SelectionRevision, sourceRecordId: "試合結果/打順・バッテリー" } : highlightSource;
-  const editionRevision = czech2024 ? 3 : premier122024 || wbc2023 ? 6 : apbc ? 6 : wbc2026 ? 8 : apbc2023 ? 4 : historicalIdentity ? 3 : stats ? 2 : 1;
+  const editionRevision = czech2024 ? 3 : premier122024 ? 6 : wbc2023 || apbc ? 7 : wbc2026 ? 8 : apbc2023 ? 4 : historicalIdentity ? 3 : stats ? 2 : 1;
   return internationalTournamentEvidenceSchema.parse({ tournamentId,
     editionRevision: editionRevision + Number(Boolean(honors)), sources, games, playerStats,
     gameHighlights, gamePitching: apbc ? apbc2026GamePitching : apbc2023 ? apbc2023GamePitching : [],
