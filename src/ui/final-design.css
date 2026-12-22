@@ -1603,6 +1603,8 @@
 
 .comparison-bar__track span {
   display: block;
+  transform-origin: left center;
+  transform: scaleX(var(--bar-ratio));
   height: 100%;
   background: var(--brand);
   border-radius: 2px;

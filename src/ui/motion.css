@@ -1,0 +1,81 @@
+/* The indicator occupies the first grid cell without affecting link sizes.
+   With enlarged text the first column is wider, so retain the native active fill. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell {
+    --motion-out: cubic-bezier(.2,.75,.22,1);
+    --motion-spring: cubic-bezier(.22,1.48,.45,1);
+  }
+
+  :root:not([data-large-font]) .bottom-nav--tracked::before {
+    content: "";
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: 0;
+    pointer-events: none;
+    background: var(--brand-soft);
+    border-radius: 12px;
+    transform: translateX(calc(var(--nav-index) * (100% + 2px)));
+    transition: transform 260ms var(--motion-out);
+  }
+
+  :root:not([data-large-font]) .bottom-nav--tracked a { position: relative; }
+  :root:not([data-large-font]) .bottom-nav--tracked a[aria-current] { background: transparent; }
+
+  @media (min-width: 768px) {
+    :root:not([data-large-font]) .bottom-nav {
+      display: grid;
+      grid-template-columns: minmax(0,1fr);
+      grid-auto-rows: 1fr;
+    }
+    :root:not([data-large-font]) .bottom-nav--tracked::before {
+      transform: translateY(calc(var(--nav-index) * (100% + 6px)));
+    }
+  }
+
+  .bottom-nav a, .home-mode-nav button, .game-competition-nav :is(a,button),
+  .filter-chip, .league-switch a, .profile-tabs a {
+    transition: color 130ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .bottom-nav svg, .favorite-button svg, .brand-ball {
+    transition: transform 270ms var(--motion-spring);
+  }
+  .bottom-nav a[aria-current] svg { transform: translateY(-1px) scale(1.07); }
+  .favorite-button[aria-pressed=true] svg { transform: scale(1.13); }
+  .brand:active .brand-ball { transform: rotate(-35deg); }
+
+  /* Feedback stays inside each target. No hit box or scroll position changes. */
+  .home-primary-actions svg, .records-paths a > svg:first-child,
+  .scoreboard-row .scoreboard-match, .player-row .row-chevron {
+    transition: transform 200ms var(--motion-out), background-color 150ms ease-out;
+  }
+  .home-primary-actions a:active svg, .records-paths a:active > svg:first-child,
+  .bottom-nav a:active svg, .favorite-button:active svg {
+    transform: scale(.87);
+    transition-duration: 65ms;
+  }
+  .scoreboard-row:active .scoreboard-match { transform: scale(.98); transition-duration: 65ms; }
+  .player-row:active .row-chevron { transform: translateX(3px); transition-duration: 65ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .home-primary-actions a:hover:not(:active) svg, .records-paths a:hover:not(:active) > svg:first-child {
+      transform: translateY(-3px);
+    }
+    .player-row:hover .row-chevron { transform: translateX(3px); }
+  }
+
+  /* Animate a newly mounted screen, never an input edit or a data revalidation. */
+  #main-content > .screen { animation: screen-in 170ms var(--motion-out); }
+  .screen > :is(.page-heading, .personal-records-heading, .home-controls, .player-identity) {
+    animation: heading-in 220ms var(--motion-out);
+  }
+  .toast { animation: favorite-notice 210ms var(--motion-out); }
+  .comparison-bar__track span { transition: transform 320ms var(--motion-out); }
+  @starting-style {
+    .comparison-bar__track span { transform: scaleX(0); }
+  }
+}
+
+@keyframes screen-in { from { opacity: .68; } }
+@keyframes heading-in { from { transform: translateY(6px); } }
+@keyframes favorite-notice {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+}

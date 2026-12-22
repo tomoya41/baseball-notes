@@ -68,7 +68,7 @@ it("shares one annual read and preserves unknown DOB, missing role and zero-outs
     const select=f.host.querySelector<HTMLSelectElement>(".historical-comparison select")!;
     await act(async()=>{select.value="SO";select.dispatchEvent(new Event("change",{bubbles:true}));});
     expect(zero.querySelector(":scope > span")?.textContent).toBe("0");
-    expect(zero.querySelector(".comparison-bar__track span")).not.toBeNull();
+    expect(zero.querySelector<HTMLElement>(".comparison-bar__track span")?.style.getPropertyValue("--bar-ratio")).toBe("0");
     expect(f.host.textContent).not.toMatch(/NaN|Infinity/);
   }finally{await f.close();}
 });

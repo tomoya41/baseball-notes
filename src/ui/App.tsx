@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { onPersonalRestored } from "../app/personal-events";
 import { RouteErrorBoundary, RouteFocus } from "./route-reliability";
 import { House, Search, Trophy, UserRound, CalendarDays } from "lucide-react";
@@ -31,6 +31,7 @@ export function App({ services }: { services: Services }) {
   const section = location.pathname.split("/")[2] ?? "home";
   const experience = ["postseason", "cs", "talent", "draft", "history"].includes(section) ? "editorial" : ["games", "schedule"].includes(section) ? "game" : ["my", "favorites", "library", "watch-center"].includes(section) ? "personal" : ["players", "search", "teams"].includes(section) ? "player" : ["analysis", "compare", "matchup", "team-compare", "season-compare", "data", "records", "ranking", "form", "milestones"].includes(section) ? "data" : "reference";
   const currentNav = ["games", "schedule", "postseason", "cs"].includes(section) ? "schedule" : ["ranking", "milestones"].includes(section) ? "records" : ["players", "teams", "analysis", "compare", "team-compare", "season-compare", "data", "history", "glossary"].includes(section) || league === "NPB" && section === "talent" ? "search" : ["favorites", "library", "watch-center"].includes(section) ? "my" : section;
+  const navIndex = navItems.findIndex(item => item.segment === currentNav);
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -104,7 +105,9 @@ export function App({ services }: { services: Services }) {
     {section === "home" && <WatchSummary league={league} />}
     {section === "my" && <details className="my-settings-disclosure"><summary>設定・バックアップ</summary><Suspense fallback={<LoadingSkeleton />}><PersonalBackupSettings transfer={services.personalBackup} /></Suspense><MySettings /><WebOfflineInfo /><NotificationSettings favorites={favorites} ready={favoritesReady} visible /></details>}
     <footer className="app-footer"><Link to="/MLB/sources">データ提供元</Link><Link to={`/${league}/explore`}>機能一覧 ↗</Link></footer></main>
-    <nav className="bottom-nav" aria-label="基本ナビゲーション">{navItems.map(({ label, segment, icon: Icon }) =>
+    <nav className={navIndex < 0 ? "bottom-nav" : "bottom-nav bottom-nav--tracked"}
+      style={navIndex < 0 ? undefined : { "--nav-index": navIndex } as CSSProperties}
+      aria-label="基本ナビゲーション">{navItems.map(({ label, segment, icon: Icon }) =>
       <Link key={segment} to={`/${league}/${segment}`} aria-current={currentNav === segment ? "page" : undefined}>
         <Icon size={21} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span>
       </Link>)}</nav>
