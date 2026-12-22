@@ -15,7 +15,7 @@ Scope: browser / installed home-screen app only. Capacitor Android retains its b
 
 `npm run build` runs `scripts/build-web-offline.ts` immediately after Vite. It emits `dist/sw.js` with a content-derived version and exact allowlist. Later data staging cannot enter that allowlist. App-only coordinated Pages publication retains the existing NPB/MLB payloads. `prepare-android-web.ts` excludes the generated worker.
 
-Keep `sw.js` at the same scope-relative URL and use `updateViaCache: none`. Normal reload/registration checks find releases; focus/reconnection checks are throttled to 15 minutes. Registration/update errors do not prevent ordinary online use. HTTPS or localhost is required; development-mode Vite does not register the worker.
+Keep `sw.js` at the same scope-relative URL and use `updateViaCache: none`. Normal reload/registration checks find releases; focus, resume and reconnection checks share a 15-minute throttle. A manual check in My → 設定・バックアップ is available without waiting for this interval. Concurrent checks are coalesced. A completed update request can still have an installing worker: show the action only after installation or another tab's activation. Failed downloads leave the old shell usable and can be retried from My. The app version check says nothing about baseball data freshness. Registration/update errors do not prevent ordinary online use. HTTPS or localhost is required; development-mode Vite does not register the worker.
 
 ## Rollback
 
