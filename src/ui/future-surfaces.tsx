@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams } from "react-router-dom";
 import type { League } from "../domain/models";
 import { CalendarDays, ArrowLeftRight, GraduationCap, Trophy, ScanLine, ChevronRight } from "lucide-react";
+import { NpbDataGuide } from "./npb-data-guide";
 import { PageHeading } from "./components";
 
 import { futureSections } from "../presentation/future-features";
@@ -20,18 +21,21 @@ export function FutureFeatureScreen({ feature, league }: { feature: FutureSectio
     </section></div>;
 }
 export function ExploreScreen({ league }: { league: League }) {
+  return league === "NPB" ? <NpbDataGuide /> : <MlbExploreScreen />;
+}
+
+function MlbExploreScreen() {
   const availability = usePostseasonAvailability();
-  return <div className="screen"><PageHeading eyebrow={`${league} · EXPLORE`} title="野球をもっと知る" detail="試合、記録、選手経歴。気になることから。" />
+  return <div className="screen"><PageHeading eyebrow="MLB · EXPLORE" title="野球をもっと知る" detail="試合、記録、選手経歴。気になることから。" />
     <div className="explore-groups">{[
-      {title:"週・月を振り返る",icon:CalendarDays,rows:[{to:"weekly",label:"週間レポート",detail:league==="MLB"?"試合・HOT・前週からの変化":"収録済みの試合結果を振り返る",soon:false},{to:"monthly",label:"月間レポート",detail:"球団の勝敗・得失点と前月比較",soon:false}]},
-      { title: "試合を楽しむ", icon: CalendarDays, rows: [{ to: "schedule", label: "日程・結果", detail: league === "MLB" ? "収録済みの歴史を振り返る" : "保存済みの試合を振り返る", soon: false }, { to: "preseason", label: "オープン戦", detail: "公式戦とは別のシーズン前データ", soon: true }, { to: "watch", label: "WATCH", detail: "観戦のおともに", soon: true }] },
-      { title: "記録を知る", icon: Trophy, rows: [{ to: "postseason", label: "ポストシーズン", detail: league === "MLB" ? "勝ち上がり・シリーズ・選手成績" : "2026年CSの収録試合・選手（一部）", soon: false }, { to: "records", label: "シーズン記録", detail: "成績と集計状態を確認", soon: false }, { to: "milestones", label: "達成記録", detail: league === "NPB" ? "保存済みシーズン成績の節目" : "シーズン成績の節目", soon: false }] },
-      { title: "選手経歴", icon: ArrowLeftRight, rows: [{ to: "moves", label: league === "NPB" ? "選手の動き" : "選手移動・FA・Posting", detail: league === "NPB" ? "契約・トレード・引退発表の記事記載（一部）" : "所属と登録の変化をたどる", soon: league !== "NPB" }, { to: "talent", label: league === "NPB" ? "ドラフト・若手選手" : "ドラフト・プロスペクト", detail: league === "NPB" ? "指名年・年齢・出身校から探す" : "次の世代を探す", soon: league !== "NPB" }] },
-      { title: "球団・選手を比べる", icon: ArrowLeftRight, rows: [{ to: "teams", label: "球団ページ", detail: league === "MLB" ? "収録年度の球団・出場選手" : "球団の成績・試合・保存済み選手", soon: false }, { to: "compare", label: "選手比較", detail: "同じ条件で2〜4選手を比較", soon: false }] },
+      {title:"週・月を振り返る",icon:CalendarDays,rows:[{to:"weekly",label:"週間レポート",detail:"試合・HOT・前週からの変化",soon:false},{to:"monthly",label:"月間レポート",detail:"球団の勝敗・得失点と前月比較",soon:false}]},
+      { title: "試合を楽しむ", icon: CalendarDays, rows: [{ to: "schedule", label: "日程・結果", detail: "収録済みの歴史を振り返る", soon: false }, { to: "preseason", label: "オープン戦", detail: "公式戦とは別のシーズン前データ", soon: true }, { to: "watch", label: "WATCH", detail: "観戦のおともに", soon: true }] },
+      { title: "記録を知る", icon: Trophy, rows: [{ to: "postseason", label: "ポストシーズン", detail: "勝ち上がり・シリーズ・選手成績", soon: false }, { to: "records", label: "シーズン記録", detail: "成績と集計状態を確認", soon: false }, { to: "milestones", label: "達成記録", detail: "シーズン成績の節目", soon: false }] },
+      { title: "選手経歴", icon: ArrowLeftRight, rows: [{ to: "moves", label: "選手移動・FA・Posting", detail: "所属と登録の変化をたどる", soon: true }, { to: "talent", label: "ドラフト・プロスペクト", detail: "次の世代を探す", soon: true }] },
+      { title: "球団・選手を比べる", icon: ArrowLeftRight, rows: [{ to: "teams", label: "球団ページ", detail: "収録年度の球団・出場選手", soon: false }, { to: "compare", label: "選手比較", detail: "同じ条件で2〜4選手を比較", soon: false }] },
       { title: "データを探す", icon: ScanLine, rows: [{ to: "data", label: "データ探索", detail: "保存済み成績を条件で絞り込む", soon: false }, { to: "history", label: "シーズン履歴", detail: "収録年と選手の年度別成績", soon: false }, { to: "glossary", label: "指標ガイド", detail: "計算式・サンプル・読み方", soon: false }] },
-      { title: "対戦を深く見る", icon: ScanLine, rows: [{ to: "matchup", label: "MATCHUP", detail: "実際の打席の対戦結果", soon: league !== "MLB" }] },
-    ].map(group => <section className="surface-card" key={group.title}><h2 className="icon-heading"><group.icon size={19} aria-hidden="true" />{group.title}</h2><div className="explore-list">{group.rows.filter(row => row.to !== "postseason" || league !== "MLB" || hasHistoricalPostseason(availability)).map(row => <Link key={row.to} to={`/${league}/${row.to}`}><span><strong>{row.label}</strong><small>{row.detail}</small></span>{row.soon && <span className="soon-badge">未収録</span>}<ChevronRight size={17} aria-hidden="true" /></Link>)}</div></section>)}</div>
-    {league==="NPB"&&<Link className="section-action" to="/NPB/season?season=2027">年度を切り替える · 2027年 →</Link>}
+      { title: "対戦を深く見る", icon: ScanLine, rows: [{ to: "matchup", label: "MATCHUP", detail: "実際の打席の対戦結果", soon: false }] },
+    ].map(group => <section className="surface-card" key={group.title}><h2 className="icon-heading"><group.icon size={19} aria-hidden="true" />{group.title}</h2><div className="explore-list">{group.rows.filter(row => row.to !== "postseason" || hasHistoricalPostseason(availability)).map(row => <Link key={row.to} to={`/MLB/${row.to}`}><span><strong>{row.label}</strong><small>{row.detail}</small></span>{row.soon && <span className="soon-badge">未収録</span>}<ChevronRight size={17} aria-hidden="true" /></Link>)}</div></section>)}</div>
     <p className="inline-note">キャリアや高度分析は、各選手ページから利用します。</p></div>;
 }
 export function PlayerFutureLinks({ base, historical = false }: { base: string; historical?: boolean }) {

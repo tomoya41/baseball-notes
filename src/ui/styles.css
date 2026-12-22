@@ -425,7 +425,7 @@ details[open]>summary {
   justify-content: center;
   min-height: 54px;
   gap: 3px;
-  font-size: .75rem;
+  font-size: .8125rem;
   font-weight: 650;
   color: var(--color-muted);
   border-radius: 0;
