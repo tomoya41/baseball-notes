@@ -142,13 +142,21 @@ const wbcPageIds = new Set<number>([
   4251765, 4475539,
 ]);
 
-const evidenceFor = (pageIds: ReadonlySet<number>) => buildNpbInternationalIdentityEvidence(
-  reviewedPlayers.filter(([pageId]) => pageIds.has(pageId)).map(row => ({ row, reviewDate })),
-);
+const reviewsFor = (pageIds: ReadonlySet<number>) =>
+  reviewedPlayers.filter(([pageId]) => pageIds.has(pageId)).map(row => ({ row, reviewDate }));
 
-export const czech2024IdentityEvidence = evidenceFor(czech2024PageIds);
-export const premier122024IdentityEvidence = evidenceFor(premier12PageIds);
-export const wbc2023IdentityEvidence = evidenceFor(wbcPageIds);
+export const czech2024IdentityEvidence = buildNpbInternationalIdentityEvidence(reviewsFor(czech2024PageIds));
+export const premier122024IdentityEvidence = buildNpbInternationalIdentityEvidence(reviewsFor(premier12PageIds));
+
+const wbc2023Replacement = [
+  // 山﨑颯一郎
+  [3609119, 111764575, "33335134", "58b96c2b-a45b-456f-88b1-cd921350998b",
+    "582b5750-74fb-4df3-8cac-f37f6333ec82", "e14a6e83e618102c99f2a8f318f5554d2dc826904f0a242a91d96fd1dbcbb00d"],
+] as const;
+export const wbc2023IdentityEvidence = buildNpbInternationalIdentityEvidence([
+  ...reviewsFor(wbcPageIds),
+  ...wbc2023Replacement.map(row => ({ row, reviewDate: "2026-12-22T14:03:10Z" })),
+]);
 
 const apbc2023PitcherReviews = [
   // 田口麗斗

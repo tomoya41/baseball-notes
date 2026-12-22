@@ -294,7 +294,19 @@ it("admits separate WBC batting and pitching totals, with exact counts and missi
   expect(wbc.participation.every(row => row.source.sourceRevisionId === "109739294")).toBe(true);
   expect(wbc.games.map(game => wbc.participation.filter(row => row.kind === "appeared" && row.gameId === game.id).length))
     .toEqual([13, 15, 13, 15, 14, 15, 15]);
-  expect(wbc.identities).toHaveLength(18);
+  expect(wbc.editionRevision).toBe(8);
+  expect(wbc.identities).toHaveLength(19);
+  const replacement = "58b96c2b-a45b-456f-88b1-cd921350998b";
+  expect(wbc.identities.find(row => row.canonicalPlayerId === replacement)).toMatchObject({
+    playerId: "international:player:jawiki:3609119",
+    evidence: {
+      international: { identifier: { value: "33335134" }, sourceRevisionId: "jawiki:player:111764575" },
+      canonical: { sourceRecordId: npbProfileIdentities.find(row => row.playerId === replacement)?.chadwick?.uuid },
+    },
+  });
+  expect(japanPlayerTournamentRecords(replacement)).toMatchObject([
+    { tournamentId: wbc.tournamentId, selected: true, confirmedGames: 0, stats: [], highlights: [] },
+  ]);
   expect(wbc.identities.some(row => row.playerId === "international:player:jawiki:5145471")).toBe(false);
   expect(wbc.coverage.appearances.status).toBe("partial");
 
@@ -595,11 +607,16 @@ it("admits APBC home runs and winning pitchers independently of full player stat
   ]) expect(internationalTournamentEvidenceSchema.safeParse({ ...apbc, ...change }).success).toBe(false);
 });
 
-it("links all twenty APBC confirmed participants to existing NPB IDs with independent evidence", () => {
+it("links APBC 2026 selections independently without promoting selection to registration or appearance", () => {
   const apbc = japanResultsByTournament.get(tournamentId)!;
   const appeared = new Set(apbc.participation.filter(row => row.kind === "appeared").map(row => row.playerId));
   expect(appeared.size).toBe(20);
-  expect(new Set(apbc.identities.map(row => row.playerId))).toEqual(appeared);
+  const selected = apbc.participation.filter(row => row.kind === "selected").map(row => row.playerId);
+  expect(apbc.editionRevision).toBe(7);
+  expect(selected).toHaveLength(28);
+  expect(new Set(apbc.identities.map(row => row.playerId))).toEqual(new Set(selected));
+  expect(apbc.coverage.registrations.status).toBe("uncollected");
+  expect(apbc.coverage.selections.status).toBe("partial");
   for (const row of apbc.identities) {
     expect(row.league).toBe("NPB");
     const existing = npbProfileIdentities.find(player => player.playerId === row.canonicalPlayerId);
@@ -611,8 +628,11 @@ it("links all twenty APBC confirmed participants to existing NPB IDs with indepe
     const [first, second] = [row.evidence.international, row.evidence.canonical].map(
       evidence => apbc.sources.find(source => source.id === evidence.sourceRevisionId)?.publisherId);
     expect([first, second]).toEqual(["japanese-wikipedia", "chadwick-bureau"]);
-    expect(japanGameAppearances(row.canonicalPlayerId).filter(record => record.tournamentId === tournamentId)).toEqual([{ tournamentId, confirmedGames:
-      apbc.participation.filter(record => record.kind === "appeared" && record.playerId === row.playerId).length }]);
+    const confirmedGames = apbc.participation.filter(record => record.kind === "appeared" && record.playerId === row.playerId).length;
+    expect(japanPlayerTournamentRecords(row.canonicalPlayerId).find(record => record.tournamentId === tournamentId))
+      .toMatchObject({ selected: true, confirmedGames });
+    expect(japanGameAppearances(row.canonicalPlayerId).filter(record => record.tournamentId === tournamentId))
+      .toEqual(appeared.has(row.playerId) ? [{ tournamentId, confirmedGames }] : []);
   }
   expect(japanGameAppearances("6c571e31-d07d-4cb5-9c1c-a9ea83a653e5")).toEqual([{ tournamentId, confirmedGames: 1 }]);
   expect(apbc.participation.map(row => [row.playerId, row.kind])).toContainEqual(["international:player:jawiki:4989618", "selected"]);

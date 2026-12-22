@@ -48,6 +48,13 @@ it("groups the confirmed Japan career by tournament and links to its individual 
       <NpbPlayerInternational playerId="64c9071f-f9df-4227-afb5-faee4fc73d0d"/>
     </MemoryRouter>));
     expect(element.querySelector('a[href$="statRole=pitching"]')?.textContent).toMatch(/投球 · \d登板/);
+    for (const playerId of ["fe036654-2cac-480e-b2ef-80f2cb2fb479", "58b96c2b-a45b-456f-88b1-cd921350998b"]) {
+      await act(async () => root.render(<MemoryRouter><NpbPlayerInternational playerId={playerId}/></MemoryRouter>));
+      expect(element.querySelectorAll("a")).toHaveLength(1);
+      expect(element.querySelector('a[href*="section=selections"]')?.textContent).toBe("代表に選出");
+      expect(element.textContent).toContain("出場記録は未収録です");
+      expect(element.textContent).not.toMatch(/0試合|0登板|試合で出場/);
+    }
     await act(async () => root.render(<MemoryRouter><NpbPlayerInternational playerId="unknown"/></MemoryRouter>));
     expect(element.textContent).toBe("");
   } finally { await act(async () => root.unmount()); }

@@ -41,6 +41,7 @@ export function NpbPlayerInternational({ playerId }: { playerId: string }) {
             </Link>)}
             {selected && <Link to={path("selections")}>代表に選出</Link>}
           </div>
+          {selected && !confirmedGames && !stats.length && <small>出場記録は未収録です。</small>}
         </li>;
       })}
     </ul>

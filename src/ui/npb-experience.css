@@ -99,6 +99,22 @@
 .game-schedule [data-international-entry]:not([open]) { display: none; }
 .game-schedule [data-international-entry] summary { min-height: var(--touch); align-content: center; }
 .game-schedule [data-international-entry] :is(.international-count, .international-date) { white-space: nowrap; }
+.international-selections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  column-gap: .875rem;
+  list-style: none;
+  padding: 0;
+  margin: .25rem 0 .875rem;
+}
+.international-selections .player-row {
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.international-selections .player-row__body { align-content: center; }
+.international-selections .international-player-link { color: var(--brand); }
 .international-player-link {
   position: relative;
   min-height: var(--touch);

@@ -221,6 +221,11 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(pitcherLinks.find(link => link.textContent?.includes("森田駿哉"))?.textContent).toContain("2登板 · 2回");
     const appearanceLinks = [...appearanceSection!.querySelectorAll('a[href*="/NPB/players/"]')];
     expect(appearanceLinks).toHaveLength(20);
+    const rosterLinks = () => [...entry.querySelectorAll('[data-international-detail="selections"] a')];
+    expect(rosterLinks()).toHaveLength(28);
+    expect(rosterLinks().find(link => link.textContent?.includes("佐々木泰"))?.getAttribute("href"))
+      .toBe("/NPB/players/fe036654-2cac-480e-b2ef-80f2cb2fb479");
+    expect(appearanceLinks.some(link => link.textContent?.includes("佐々木泰"))).toBe(false);
     expect(appearanceLinks.find(link => link.textContent?.includes("宗山塁"))?.getAttribute("href"))
       .toBe("/NPB/players/b6286dd6-cf1f-45b8-87e2-95433f8aadb0");
     expect(appearanceLinks.find(link => link.textContent?.includes("武内夏暉"))?.getAttribute("href"))
@@ -246,7 +251,10 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.textContent).toContain("代表に選ばれた選手 · 30人");
     expect(entry.textContent).not.toContain("登板・投球回");
     const formerWbcLinks = [...entry.querySelectorAll('a[href*="/NPB/players/"]')];
-    expect(formerWbcLinks).toHaveLength(34);
+    expect(rosterLinks()).toHaveLength(19);
+    expect(rosterLinks().find(link => link.textContent?.includes("山﨑颯一郎"))?.getAttribute("href"))
+      .toBe("/NPB/players/58b96c2b-a45b-456f-88b1-cd921350998b");
+    expect(formerWbcLinks.filter(link => !link.closest(".international-selections"))).toHaveLength(34);
     expect(formerWbcLinks.some(link => link.textContent?.includes("大谷翔平"))).toBe(false);
     expect(entry.textContent).toContain("打撃成績 · 16人");
     expect(entry.textContent).toContain("投球成績 · 14人");
@@ -336,7 +344,8 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.querySelector('.source-note a[href$="20260315_1/table.html"]')).not.toBeNull();
     expect(entry.textContent).toContain("準々決勝は現地3月14日、日本時間3月15日です。");
     const wbcProfileLinks = [...entry.querySelectorAll('a[href*="/NPB/players/"]')];
-    expect(wbcProfileLinks).toHaveLength(22);
+    expect(rosterLinks()).toHaveLength(22);
+    expect(wbcProfileLinks.filter(link => !link.closest(".international-selections"))).toHaveLength(22);
     expect(wbcProfileLinks.find(link => link.textContent?.includes("森下翔太"))?.getAttribute("href"))
       .toBe("/NPB/players/92a02594-a4f7-498c-bb83-8a41855b4645");
     expect(wbcProfileLinks.find(link => link.textContent?.includes("伊藤大海"))?.getAttribute("href"))
@@ -346,7 +355,8 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.querySelector('.source-note a[href$="2026-world-baseball-classic-all-tournament-team"]')).not.toBeNull();
     expect(wbcProfileLinks.find(link => link.textContent?.includes("若月健矢"))?.getAttribute("href"))
       .toBe("/NPB/players/0849d339-1434-46b4-9382-a748c1c797a0");
-    expect(wbcProfileLinks.find(link => link.textContent?.includes("源田壮亮"))?.textContent).toContain("3月6日、3月7日、3月8日、3月14日");
+    const genda = wbcProfileLinks.find(link => link.closest('[data-international-detail="appearances"]') && link.textContent?.includes("源田壮亮"));
+    expect(genda?.textContent).toContain("3月6日、3月7日、3月8日、3月14日");
     expect(entry.querySelector('a[href$="/stats/japan/2026"]')?.textContent).toContain("打撃成績");
     expect(entry.querySelector('a[href$="/stats/pitching/japan"]')?.textContent).toContain("投球成績");
     expect(entry.textContent).toContain("出場を確認した選手 · 30人");
@@ -364,7 +374,8 @@ it("opens real official tournament links alongside the domestic Games route with
     expect(entry.querySelector('.source-note a[href$="oldid=111780580"]')).not.toBeNull();
     expect(entry.querySelector('.source-note a[href$="20241124_1/table.html"]')).not.toBeNull();
     const premierLinks = [...entry.querySelectorAll('a[href*="/NPB/players/"]')];
-    expect(premierLinks).toHaveLength(59);
+    expect(rosterLinks()).toHaveLength(28);
+    expect(premierLinks.filter(link => !link.closest(".international-selections"))).toHaveLength(59);
     expect([...bestNine().querySelectorAll("li strong")].map(row => row.textContent)).toEqual(["坂倉将吾", "小園海斗", "森下翔太"]);
     expect(premierLinks.find(link => link.textContent?.includes("清水達也"))?.getAttribute("href"))
       .toBe("/NPB/players/64c9071f-f9df-4227-afb5-faee4fc73d0d");
