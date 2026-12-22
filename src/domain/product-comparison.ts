@@ -3,7 +3,7 @@ import type { League } from "./models";
 import type { CompareMetrics } from "./player-compare";
 import { seasonCheckpointSteps, seasonCheckpointLabels } from "./npb-season-milestones";
 
-export type ComparisonRow = { id: string; name: string; season: number; date: string; coverage: string; metrics: CompareMetrics | null; notice?: string; publication?: { effectiveDate: string; generatedAt: string; from: string } };
+export type ComparisonRow = { id: string; name: string; season: number; date: string; coverage: string; metrics: CompareMetrics | null; notice?: string; teamGames?: { total: number; batting: number; pitching: number }; publication?: { effectiveDate: string; generatedAt: string; from: string } };
 const teamResultKeys = ["G", "W", "L", "T", "runsFor", "runsAgainst", "runDifference"];
 export const teamComparisonKeys = [...teamResultKeys, "PA", "H", "HR", "AVG", "OPS", "outsRecorded", "SO", "ERA", "K9"];
 export const npbTeamComparisonViews = ["season", "14"];

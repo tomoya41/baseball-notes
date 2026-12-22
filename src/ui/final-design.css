@@ -1579,6 +1579,22 @@
   font-size: .875rem;
 }
 
+.team-stat-sample {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .75rem;
+  color: var(--color-muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.comparison-bars--duel .team-stat-sample {
+  order: 4;
+  flex-direction: column;
+}
+
 .comparison-bar__track {
   height: 8px;
   background: var(--color-border);
