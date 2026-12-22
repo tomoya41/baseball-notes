@@ -308,13 +308,6 @@ details[open]>summary {
   min-height: 44px;
 }
 
-.brand-ball {
-  width: 32px;
-  height: 32px;
-  color: var(--brand);
-  flex: none;
-}
-
 .brand strong, .brand small {
   font-weight: 950;
   font-style: italic;

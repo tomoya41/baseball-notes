@@ -36,12 +36,11 @@
   .filter-chip, .league-switch a, .profile-tabs a {
     transition: color 130ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
   }
-  .bottom-nav svg, .favorite-button svg, .brand-ball {
+  .bottom-nav svg, .favorite-button svg {
     transition: transform 270ms var(--motion-spring);
   }
   .bottom-nav a[aria-current] svg { transform: translateY(-1px) scale(1.07); }
   .favorite-button[aria-pressed=true] svg { transform: scale(1.13); }
-  .brand:active .brand-ball { transform: rotate(-35deg); }
 
   /* Feedback stays inside each target. No hit box or scroll position changes. */
   .home-primary-actions svg, .records-paths a > svg:first-child,
