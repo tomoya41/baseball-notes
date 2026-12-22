@@ -35,10 +35,10 @@ export function RecordsView({ payload }: { payload: NpbRecords }) {
 
 const recordDestinations = [
   { to: "/NPB/awards", title: "タイトル・表彰", hint: "受賞した選手を年度別に探す", icon: Trophy },
-  { to: "/NPB/milestones", title: "シーズンの節目", hint: "達成した記録", icon: Flag },
-  { to: "/NPB/history?season=2025", title: "過去の成績を比較", hint: "選手の歩み", icon: ChartNoAxesCombined },
+  { to: "/NPB/milestones", title: "シーズンの節目", hint: "達成した選手を探す", icon: Flag },
+  { to: "/NPB/history?season=2025", title: "過去の成績を比較", hint: "年度別・球団別", icon: ChartNoAxesCombined },
   { to: "/NPB/talent/2026?view=results&forecast=final", title: "ドラフト結果", hint: "2026年の指名選手", icon: ClipboardList },
-  { to: "/NPB/moves", title: "選手の動向", hint: "移籍・契約など", icon: ArrowLeftRight },
+  { to: "/NPB/moves", title: "選手の動向", hint: "移籍・FA・契約更改", icon: ArrowLeftRight },
 ];
 
 export function NpbRecordsScreen({ repository }: { repository: Pick<GameSurfaceReader, "records"> }) {
@@ -50,7 +50,7 @@ export function NpbRecordsScreen({ repository }: { repository: Pick<GameSurfaceR
   }, [repository, attempt]);
 
   return <div className="screen npb-records-screen">
-    <header className="personal-records-heading"><p className="eyebrow">NPB · Records</p><h1>記録をたどる</h1></header>
+    <header className="personal-records-heading"><p className="eyebrow">表彰・達成記録</p><h1>記録をたどる</h1></header>
     <nav className="records-paths" aria-label="記録の種類">
       {recordDestinations.map(({ to, title, hint, icon: Icon }) =>
         <Link key={to} to={to}><Icon size={24} aria-hidden="true" /><strong>{title}</strong>

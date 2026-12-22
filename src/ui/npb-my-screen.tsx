@@ -1,3 +1,4 @@
+import { Bookmark, History, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Services } from "../app/services";
 import type { Favorite } from "../domain/models";
@@ -29,9 +30,9 @@ export function NpbMyScreen({ services, favorites, toggle, saving }: {
       <dl className="my-follow-counts"><div><dt>選手</dt><dd>{players.size}<small>人</small></dd></div><div><dt>球団</dt><dd>{teams.size}<small>球団</small></dd></div></dl>
     </header>
     <nav className="my-section-actions" aria-label="Myで見るもの">
-      <button type="button" onClick={() => jumpTo("my-following")}>フォロー</button>
-      <button type="button" onClick={() => jumpTo("my-recent")}>最近の記録</button>
-      <button type="button" onClick={() => jumpTo("my-library")}>保存・整理</button>
+      <button type="button" onClick={() => jumpTo("my-following")}><Star size={20} aria-hidden="true" />フォロー</button>
+      <button type="button" onClick={() => jumpTo("my-recent")}><History size={20} aria-hidden="true" />最近の記録</button>
+      <button type="button" onClick={() => jumpTo("my-library")}><Bookmark size={20} aria-hidden="true" />保存・整理</button>
     </nav>
     {followed.length ? <>
       <section className="my-content-section" id="my-following" tabIndex={-1} aria-label="フォロー中の選手">

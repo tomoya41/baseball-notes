@@ -136,7 +136,7 @@ export function NpbScheduleScreen({repository,favorites=[],toggle,saving=false}:
   if (manifest) effectiveDateParams.set("date", manifest.effectiveDate);
   const undatedParams = new URLSearchParams(params);
   undatedParams.delete("date");
-  return <div className="screen game-schedule"><PageHeading eyebrow="NPB · Games" title="日程・結果"/>
+  return <div className="screen game-schedule"><PageHeading eyebrow="スコア・出場選手" title="日程・結果"/>
     <nav className="game-competition-nav" aria-label="試合の種類">
       {internationalOpen
         ? <button type="button" onClick={() => setInternationalOpen(false)}>公式戦</button>

@@ -43,11 +43,11 @@
   .favorite-button[aria-pressed=true] svg { transform: scale(1.13); }
 
   /* Feedback stays inside each target. No hit box or scroll position changes. */
-  .home-primary-actions svg, .records-paths a > svg:first-child,
+  .guide-icon, .records-paths a > svg:first-child,
   .scoreboard-row .scoreboard-match, .player-row .row-chevron {
     transition: transform 200ms var(--motion-out), background-color 150ms ease-out;
   }
-  .home-primary-actions a:active svg, .records-paths a:active > svg:first-child,
+  :is(.guide-grid,.guide-list) a:active .guide-icon, .records-paths a:active > svg:first-child,
   .bottom-nav a:active svg, .favorite-button:active svg {
     transform: scale(.87);
     transition-duration: 65ms;
@@ -55,7 +55,7 @@
   .scoreboard-row:active .scoreboard-match { transform: scale(.98); transition-duration: 65ms; }
   .player-row:active .row-chevron { transform: translateX(3px); transition-duration: 65ms; }
   @media (hover: hover) and (pointer: fine) {
-    .home-primary-actions a:hover:not(:active) svg, .records-paths a:hover:not(:active) > svg:first-child {
+    :is(.guide-grid,.guide-list) a:hover:not(:active) .guide-icon, .records-paths a:hover:not(:active) > svg:first-child {
       transform: translateY(-3px);
     }
     .player-row:hover .row-chevron { transform: translateX(3px); }

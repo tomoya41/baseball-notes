@@ -55,7 +55,9 @@ export function HomeDiscover({ league, year, date, showHot = true }: { league: "
   const scope = year ? `?season=${year}` : "";
   const form = `${scope}${date ? `&asOfDate=${date}` : ""}`;
   return <section className="home-discover" aria-label="野球データを楽しむ"><h2>数字を楽しむ</h2>{league === "MLB" && showHot && <Link className="discovery-feature" to={`/MLB/form${form}`}><span className="feature-kicker">HOT</span><span><strong>活躍した選手</strong><small>{year}年{date ? ` · ${date}時点` : ""}の過去記録</small></span><ChevronRight size={18} aria-hidden="true" /></Link>}<div className="discovery-paths">{[
-    ["data", "成績を探す"], ["compare", "選手を比べる"], ["teams", "球団を見る"], ["history", "年度をたどる"],
-    ...(league === "NPB" ? [["talent", "ドラフト・若手"]] : []),
+    ["data", league === "NPB" ? "成績を絞り込む" : "成績を探す"],
+    ...(league === "NPB"
+      ? [["team-compare", "球団を比べる"], ["history", "年度別成績"], ["talent", "ドラフト・若手"]]
+      : [["compare", "選手を比べる"], ["teams", "球団を見る"], ["history", "年度をたどる"]]),
   ].map(([route,label])=><Link key={route} to={`/${league}/${route}${scope}`}><strong>{label}</strong><ChevronRight size={16} aria-hidden="true" /></Link>)}</div></section>;
 }

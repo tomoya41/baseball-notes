@@ -36,7 +36,7 @@ export function NpbPlayerSearchView({ directory, state, query, onQueryChange, te
   const [expandedKey, setExpandedKey] = useState(filterKey);
   const visibleLimit = expandedKey === filterKey ? limit : 80;
   return <div className="screen npb-player-search">
-    <PageHeading eyebrow="NPB · Players" title="選手" />
+    <PageHeading eyebrow="プロフィール・年度別成績" title="選手検索" />
     {directory && <label className="search-field"><Search size={20} aria-hidden="true" />
       <span className="sr-only">選手名を検索</span>
       <input type="search" placeholder="選手名を入力" value={query}
