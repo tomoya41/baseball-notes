@@ -243,7 +243,6 @@
 
 :root[data-large-font] .npb-player-search .npb-directory-filter { flex-direction: column; align-items: stretch; gap: .35rem; }
 :root[data-large-font] .npb-player-search .npb-directory-filter select { flex: auto; }
-:root[data-large-font] .home-hub .home-mode-nav button { font-size: .75rem; }
 :root[data-large-font] .home-hub .home-controls { padding-inline: .4rem; }
 :root[data-large-font] .home-player-search label { padding-inline-start: .2rem; gap: .2rem; }
 :root[data-large-font] .home-player-search button { padding-inline: .35rem; }
