@@ -60,6 +60,27 @@ describe("comparison and collection scope", () => {
     await mount(<HistoricalCompetitionContext.Provider value="postseason"><MlbTeamCompare manifest={manifest} /></HistoricalCompetitionContext.Provider>, `/MLB/team-compare?teams=${encodeURIComponent(team)}&season=2025&competition=postseason&view=14`);
     expect(mocks.mlbTeam).toHaveBeenCalledWith(team, "球団", 2025, "postseason", "14"); expect(div.textContent).toContain("POSTSEASON");
   });
+  it("separates batting and pitching games, preserves zero and avoids missing workload estimates", async () => {
+    const ids = ["npb:team:tigers", "npb:team:giants"];
+    vi.mocked(services.product.catalog).mockResolvedValue({ effectiveDate: "2026-10-12", teams: ids.map(teamId => ({ teamId, name: teamId })) } as never);
+    mocks.npbTeam.mockResolvedValue(ids.map((id, i) => ({
+      id, name: id, season: 2026, date: "2026-10-08", coverage: "partial",
+      teamGames: { total: 143, batting: i ? 0 : 141, pitching: 142 },
+      metrics: { ...(!i && { OPS: metric(0) }), ERA: { value: 2.82, status: "partial" }, ...(!i && { PA: metric(5349), outsRecorded: metric(3799) }) },
+    })));
+    const show = (key: string) => mount(<NpbTeamCompare services={services} />, "/NPB/team-compare?teams=" + ids.join(",") + "&metric=" + key);
+    const bars = () => [...div.querySelectorAll(".comparison-bar")].map(bar => bar.textContent);
+    await show("OPS");
+    expect(div.querySelector(".comparison-bar > span")?.textContent).toBe("0.000");
+    expect(bars()[0]).toContain("5,349打席打撃記録 141/143試合");
+    expect(bars()[1]).toContain("打撃記録 0/143試合");
+    expect(bars()[1]).not.toContain("打席");
+    await show("ERA");
+    expect(bars()[0]).toContain("1,266.1回投球記録 142/143試合一部収録");
+    expect(bars()[1]).not.toContain("回");
+    await show("runDifference");
+    expect(div.querySelector(".team-stat-sample")).toBeNull();
+  });
   it("can save the selected NPB clubs even if their current projection is missing a club", async () => {
     const ids = ["npb:team:tigers", "npb:team:giants"];
     vi.mocked(services.product.catalog).mockResolvedValue({ effectiveDate: "2026-10-12", teams: ids.map((teamId, i) => ({ teamId, name: ["阪神", "巨人"][i] })) } as never);

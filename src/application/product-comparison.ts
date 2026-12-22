@@ -35,6 +35,7 @@ export async function readNpbTeamComparison(services: Services, view = "season")
   if (view === "season") return catalog.teams.map(t => {
     const stats = season.teams.find(s => s.teamId === t.teamId);
     return { id: t.teamId, name: t.name, season: season.season, date: season.period.to, coverage: season.coverage.status,
+      ...(stats && { teamGames: { total: stats.G, batting: stats.gamesWithBattingFacts, pitching: stats.gamesWithPitchingFacts } }),
       publication: { effectiveDate: season.effectiveDate, generatedAt: season.generatedAt, from: season.period.from },
       metrics: stats ? teamMetrics(stats, season.coverage.status) : null } satisfies ComparisonRow;
   });
